@@ -1,0 +1,10 @@
+{{ $en := eq .Lang "en" }}
+<nav class="links" aria-label="{{ if $en }}Contact and subscribe{{ else }}联系与订阅{{ end }}">
+  {{ with .Site.Params.social }}
+    {{ with .github }}<a href="https://github.com/{{ . }}" target="_blank" rel="noopener noreferrer">GitHub</a>{{ end }}
+    {{ with .linkedin }}<a href="https://linkedin.com/in/{{ . }}" target="_blank" rel="noopener noreferrer">LinkedIn</a>{{ end }}
+    {{ with .telegram }}<a href="https://t.me/{{ . }}" target="_blank" rel="noopener noreferrer">Telegram</a>{{ end }}
+    {{ with .email }}<a href="mailto:{{ . }}">{{ if $en }}Email{{ else }}邮箱{{ end }}</a>{{ end }}
+  {{ end }}
+  {{ with .Site.Home.OutputFormats.Get "rss" }}<a href="{{ .RelPermalink }}">RSS</a>{{ end }}
+</nav>

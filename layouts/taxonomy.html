@@ -1,0 +1,10 @@
+{{ define "main" }}
+{{ $en := eq .Lang "en" }}
+<h1 class="page-title">{{ if eq .Section "categories" }}{{ if $en }}Categories{{ else }}分类{{ end }}{{ else }}{{ if $en }}Tags{{ else }}标签{{ end }}{{ end }}</h1>
+{{ range .Data.Terms.ByCount }}
+<a class="row" href="{{ .Page.RelPermalink }}">
+  <span>{{ partial "term-name.html" .Page }}</span>
+  <span class="count">{{ .Count }} {{ if $en }}{{ if eq .Count 1 }}post{{ else }}posts{{ end }}{{ else }}篇{{ end }}</span>
+</a>
+{{ end }}
+{{ end }}

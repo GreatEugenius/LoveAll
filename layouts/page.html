@@ -1,0 +1,16 @@
+{{ define "main" }}
+<article>
+  {{ if eq .Section "posts" }}
+  <div class="meta">
+    <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>
+    {{ range .GetTerms "categories" }}<a href="{{ .RelPermalink }}">{{ partial "term-name.html" . }}</a>{{ end }}
+  </div>
+  {{ end }}
+  <h1 class="page-title">{{ .Title | replaceRE "\x22([^\x22]+)\x22" "“$1”" }}</h1>
+  {{ if eq .Path "/about" }}
+    <div class="contact">{{ partial "links.html" . }}</div>
+  {{ end }}
+  <div class="prose">{{ .Content }}</div>
+  {{ with .GetTerms "tags" }}<div class="meta">{{ range . }}<a href="{{ .RelPermalink }}">#{{ partial "term-name.html" . }}</a>{{ end }}</div>{{ end }}
+</article>
+{{ end }}

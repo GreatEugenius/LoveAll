@@ -1,0 +1,22 @@
+{{- $page := . -}}
+{{- range .Site.Home.Translations -}}
+  {{- $other := .Site -}}
+  {{- $destination := . -}}
+  {{- if $page.IsPage -}}
+    {{- with $other.GetPage (printf "/%s" $page.Section) }}{{ $destination = . }}{{ end -}}
+  {{- end -}}
+  {{- with index (where $page.Translations "Lang" .Lang) 0 -}}
+    {{- $destination = . -}}
+  {{- end -}}
+  {{- if eq $page.Kind "term" -}}
+    {{- $pairs := $page.Site.Params.termTranslations | default dict -}}
+    {{- $term := lower $page.Data.Term -}}
+    {{- $key := index $pairs $term | default $term -}}
+    {{- with $other.GetPage (printf "/%s/%s" $page.Section $key) -}}
+      {{- $destination = . -}}
+    {{- else -}}
+      {{- with $other.GetPage (printf "/%s" $page.Section) }}{{ $destination = . }}{{ end -}}
+    {{- end -}}
+  {{- end -}}
+  <a class="lang" lang="{{ .Lang }}" hreflang="{{ .Lang }}" href="{{ $destination.RelPermalink }}{{ if $page.IsHome }}#read{{ end }}">{{ .Language.LanguageName | default .Lang }}</a>
+{{- end -}}

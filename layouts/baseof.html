@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="{{ .Language.LanguageCode | default .Lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" media="(prefers-color-scheme:light)" content="#fafafa">
+  <meta name="theme-color" media="(prefers-color-scheme:dark)" content="#191916">
+  <title>{{ if not .IsHome }}{{ if eq .Kind "term" }}{{ partial "term-name.html" . }}{{ else }}{{ .Title }}{{ end }} · {{ end }}{{ .Site.Title }}</title>
+  <meta name="description" content="{{ .Description | default .Site.Params.description }}">
+  <link rel="stylesheet" href="{{ "journal.css" | relURL }}">
+  <link rel="icon" href="{{ "ball.svg" | relURL }}" type="image/svg+xml">
+  {{ with .Site.Home.OutputFormats.Get "rss" }}<link rel="alternate" type="application/rss+xml" href="{{ .RelPermalink }}">{{ end }}
+  {{ if .IsHome }}<script src="{{ "entry.js" | relURL }}" defer></script>{{ end }}
+</head>
+{{ $en := eq .Lang "en" }}
+<body>
+  {{ if .IsHome }}
+  <script>if(location.hash!=='#read')document.body.classList.add('at-cover')</script>
+  <section class="cover" aria-label="{{ if $en }}Cover{{ else }}扉页{{ end }}" hidden>
+    <div class="coverbar wrap">
+      {{ with .Site.GetPage "/about" }}<a href="{{ .RelPermalink }}">{{ if $en }}About{{ else }}关于我{{ end }}</a>{{ else }}<span></span>{{ end }}
+      {{ range .Translations }}<a lang="{{ .Language.LanguageCode | default .Lang }}" href="{{ .RelPermalink }}">{{ .Language.LanguageName | default .Lang }}</a>{{ end }}
+    </div>
+    <button class="enter" type="button" aria-label="{{ if $en }}Enter {{ .Site.Title }}{{ else }}进入 {{ .Site.Title }} 阅读{{ end }}">
+      <span class="mark"><span>{{ .Site.Title }}</span><span class="origin">{{ partial "ball.html" . }}</span></span>
+      {{ with .Site.Params.intro }}<span class="intro">{{ . }}</span>{{ end }}
+    </button>
+  </section>
+  <div class="flight" aria-hidden="true" hidden>{{ partial "ball.html" . }}</div>
+  {{ end }}
+  <div class="book" id="read">
+    <header class="mast">
+      <div class="wrap menu">
+        <a class="brand" href="{{ .Site.Home.RelPermalink }}#read">{{ .Site.Title }}{{ partial "ball.html" . }}</a>
+        <nav aria-label="{{ if $en }}Browse{{ else }}浏览{{ end }}">
+          {{ range .Site.Menus.main }}
+          {{ $url := .URL }}
+          {{ with .Page }}{{ $url = .RelPermalink }}{{ else }}
+            {{ with $.Site.GetPage .URL }}{{ $url = .RelPermalink }}{{ end }}
+          {{ end }}
+          <a href="{{ $url }}" {{ if or ($.IsMenuCurrent "main" .) (and .Identifier (eq $.Section .Identifier)) (eq $.RelPermalink $url) }}aria-current="page"{{ end }}>{{ .Name }}</a>
+          {{ else }}
+            {{ range slice "posts" "tags" "categories" "about" }}
+              {{ with $.Site.GetPage (printf "/%s" .) }}
+                <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+              {{ end }}
+            {{ end }}
+          {{ end }}
+        </nav>
+        {{ partial "language.html" . }}
+      </div>
+    </header>
+    <main class="wrap" tabindex="-1">{{ block "main" . }}{{ end }}</main>
+    <footer class="wrap">
+      {{ $signature := .Site.Params.signature | default .Site.Title }}
+      {{ if eq .Path "/about" }}
+        <span class="signature">{{ $signature }}</span>
+        {{ with .Site.GetPage "/posts" }}<a class="all" href="{{ .RelPermalink }}">{{ if $en }}All posts{{ else }}全部文章{{ end }} →</a>{{ end }}
+      {{ else }}
+        {{ with .Site.GetPage "/about" }}<a class="signature" href="{{ .RelPermalink }}">{{ $signature }}</a>
+        {{ else }}<span class="signature">{{ $signature }}</span>{{ end }}
+        {{ partial "links.html" . }}
+      {{ end }}
+    </footer>
+  </div>
+</body>
+</html>

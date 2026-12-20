@@ -1,0 +1,6 @@
+{{ range . }}
+<a class="row" href="{{ .RelPermalink }}">
+  <span>{{ .Title | replaceRE "\x22([^\x22]+)\x22" "“$1”" }}</span>
+  <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>
+</a>
+{{ end }}

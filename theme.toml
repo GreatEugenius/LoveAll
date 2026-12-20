@@ -1,0 +1,10 @@
+name = "LoveAll"
+homepage = "https://github.com/GreatEugenius/LoveAll"
+description = "A quiet Hugo theme for essays, with a little tennis."
+tags = ["blog", "minimal", "responsive", "dark mode", "multilingual"]
+features = ["Featured essays", "Tags", "Categories", "RSS", "Automatic dark mode"]
+min_version = "0.152.2"
+
+[author]
+name = "GreatEugenius"
+homepage = "https://github.com/GreatEugenius"

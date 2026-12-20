@@ -1,0 +1,2 @@
+{{- $names := .Site.Params.termNames | default dict -}}
+{{- index $names (lower .Data.Term) | default .Title -}}

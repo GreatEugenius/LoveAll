@@ -1,0 +1,7 @@
+{{ define "main" }}
+<h1 class="page-title">{{ if eq .Lang "en" }}Posts{{ else }}全部文章{{ end }}</h1>
+{{ range .RegularPagesRecursive.GroupByDate "2006" }}
+<h2 class="year">{{ .Key }}</h2>
+{{ partial "rows.html" .Pages }}
+{{ end }}
+{{ end }}

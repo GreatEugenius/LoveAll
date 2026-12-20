@@ -1,0 +1,42 @@
+baseURL = "https://example.org/"
+title = "LoveAll"
+theme = "LoveAll"
+defaultContentLanguage = "zh-cn"
+hasCJKLanguage = true
+
+[params]
+  featuredLanguage = "zh-cn"
+  signature = "LoveAll"
+
+[languages.zh-cn]
+  languageCode = "zh-CN"
+  languageName = "中文"
+  weight = 1
+  [languages.zh-cn.params]
+    intro = "每一场比赛，都从零比零开始。"
+    description = "一些关于网球的随笔。"
+  [languages.zh-cn.params.termNames]
+    essays = "随笔"
+    tennis = "网球"
+  [languages.zh-cn.menus]
+    main = [
+      {name = "文章", pageRef = "/posts", weight = 1},
+      {name = "标签", pageRef = "/tags", weight = 2},
+      {name = "分类", pageRef = "/categories", weight = 3},
+      {name = "关于", pageRef = "/about", weight = 4}
+    ]
+
+[languages.en]
+  languageCode = "en"
+  languageName = "English"
+  weight = 2
+  [languages.en.params]
+    intro = "Every match starts at love all."
+    description = "Short essays on tennis."
+  [languages.en.menus]
+    main = [
+      {name = "Posts", pageRef = "/posts", weight = 1},
+      {name = "Tags", pageRef = "/tags", weight = 2},
+      {name = "Categories", pageRef = "/categories", weight = 3},
+      {name = "About", pageRef = "/about", weight = 4}
+    ]

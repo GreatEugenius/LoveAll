@@ -1,0 +1,23 @@
+{{- /* Rank originals in the configured language, then resolve the requested language via Hugo. */ -}}
+{{- $lang := .Lang -}}
+{{- $source := .Site.Sites.Default -}}
+{{- with .Site.Params.featuredLanguage -}}
+  {{- with index (where $.AllTranslations "Lang" .) 0 }}{{ $source = .Site }}{{ end -}}
+{{- end -}}
+{{- $posts := where $source.RegularPages "Section" "posts" -}}
+{{- $posts = (where $posts "Draft" false).ByDate.Reverse -}}
+{{- $marked := where $posts "Params.featured" true -}}
+{{- $regular := where $posts "Params.hiddenfromhomepage" "ne" true -}}
+{{- $pick := false -}}
+{{- range union $marked $regular -}}
+  {{- $isWeekly := in (.Params.categories | default slice) "weeknotes" -}}
+  {{- if and $isWeekly (not .Params.featured) }}{{ continue }}{{ end -}}
+  {{- $original := . -}}
+  {{- with index (where .AllTranslations "Lang" $lang) 0 -}}
+    {{- if not .Draft -}}
+      {{- $pick = dict "page" . "illustration" $original.Params.illustration -}}
+      {{- break -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $pick -}}

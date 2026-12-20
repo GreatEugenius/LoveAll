@@ -1,0 +1,6 @@
+{{ define "main" }}
+{{ $en := eq .Lang "en" }}
+<a class="back" href="{{ .Parent.RelPermalink }}">← {{ if eq .Section "categories" }}{{ if $en }}Categories{{ else }}分类{{ end }}{{ else }}{{ if $en }}Tags{{ else }}标签{{ end }}{{ end }}</a>
+<h1 class="page-title">{{ partial "term-name.html" . }}</h1>
+{{ partial "rows.html" .Pages.ByDate.Reverse }}
+{{ end }}

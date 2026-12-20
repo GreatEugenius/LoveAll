@@ -1,0 +1,10 @@
+{{- $text := strings.TrimSpace (.Params.description | default "") -}}
+{{- if not $text -}}
+  {{- /* Prefer a paragraph over a heading. Lists without paragraphs use the plain body. */ -}}
+  {{- $paragraphs := findRE "(?s)<p>.*?</p>" .Content 1 -}}
+  {{- $body := .Plain -}}
+  {{- with $paragraphs }}{{ $body = index . 0 | plainify | htmlUnescape }}{{ end -}}
+  {{- $limit := cond (eq .Lang "en") 150 60 -}}
+  {{- $text = $body | replaceRE "\\s+" " " | strings.TrimSpace | truncate $limit -}}
+{{- end -}}
+{{- return $text -}}

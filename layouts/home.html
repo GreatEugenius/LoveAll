@@ -1,0 +1,35 @@
+{{ define "main" }}
+{{ $en := eq .Lang "en" }}
+{{ $articles := where .Site.RegularPages "Section" "posts" }}
+{{ $recent := where $articles "Params.hiddenfromhomepage" "ne" true }}
+{{ $featured := partial "featured.html" . }}
+{{ with $featured }}
+  {{ $image := false }}
+  {{ with .illustration }}
+    {{ with resources.Get . }}
+      {{ if eq .ResourceType "image" }}{{ $image = . }}{{ end }}
+    {{ end }}
+  {{ end }}
+  {{ with .page }}
+  <a class="lead" href="{{ .RelPermalink }}">
+    <div class="leadcopy">
+      <small>{{ if $en }}Selected essay{{ else }}本期选读{{ end }}</small>
+      <h1>{{ .Title | replaceRE "\x22([^\x22]+)\x22" "“$1”" }}</h1>
+      {{ with partial "lead-summary.html" . }}<p>{{ . }}</p>{{ end }}
+    </div>
+    {{ with $image }}
+      <img class="illustration" alt="" src="{{ .RelPermalink }}">
+    {{ else }}
+      {{ partial "court.html" . }}
+    {{ end }}
+  </a>
+  {{ $recent = $recent | complement (slice .) }}
+  {{ end }}
+{{ end }}
+<div class="strip">
+  <h2>{{ if $en }}Recent essays{{ else }}近期文章{{ end }}</h2>
+  {{ with .Site.GetPage "/categories/weeknotes" }}<a href="{{ .RelPermalink }}">{{ if $en }}Weeknotes{{ else }}周记{{ end }} ↗</a>{{ end }}
+</div>
+{{ partial "rows.html" (first 5 $recent.ByDate.Reverse) }}
+{{ with .Site.GetPage "/posts" }}<a class="all" href="{{ .RelPermalink }}">{{ if $en }}All posts{{ else }}全部文章{{ end }} →</a>{{ end }}
+{{ end }}
