@@ -1,0 +1,18 @@
+{{- $en := eq .Lang "en" -}}
+{{- with .Site.Params.giscus -}}
+  {{- if and .repo .repoId .category .categoryId (ne $.Params.comments false) (ne $.Params.comment false) -}}
+  <section id="comments" aria-labelledby="comments-title">
+    <div class="strip">
+      <h2 id="comments-title">{{ if $en }}Comments{{ else }}评论{{ end }}</h2>
+      <a href="https://github.com/{{ .repo }}/discussions" target="_blank" rel="noopener noreferrer">GitHub Discussions ↗</a>
+    </div>
+    <div class="giscus"></div>
+    <script src="https://giscus.app/client.js" data-repo="{{ .repo }}" data-repo-id="{{ .repoId }}"
+      data-category="{{ .category }}" data-category-id="{{ .categoryId }}"
+      data-mapping="pathname" data-strict="0" data-reactions-enabled="1"
+      data-emit-metadata="0" data-input-position="bottom" data-theme="preferred_color_scheme"
+      data-lang="{{ if $en }}en{{ else }}zh-CN{{ end }}" data-loading="lazy"
+      crossorigin="anonymous" async></script>
+  </section>
+  {{- end -}}
+{{- end -}}

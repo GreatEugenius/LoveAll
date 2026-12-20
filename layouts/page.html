@@ -13,4 +13,5 @@
   <div class="prose">{{ .Content }}</div>
   {{ with .GetTerms "tags" }}<div class="meta">{{ range . }}<a href="{{ .RelPermalink }}">#{{ partial "term-name.html" . }}</a>{{ end }}</div>{{ end }}
 </article>
+{{ partial "comments.html" . }}
 {{ end }}

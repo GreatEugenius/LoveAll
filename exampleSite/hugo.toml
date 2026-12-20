@@ -4,6 +4,9 @@ theme = "LoveAll"
 defaultContentLanguage = "zh-cn"
 hasCJKLanguage = true
 
+[outputs]
+  home = ["HTML", "RSS", "JSON"]
+
 [params]
   featuredLanguage = "zh-cn"
   signature = "LoveAll"

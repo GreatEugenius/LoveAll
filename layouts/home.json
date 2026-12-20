@@ -1,0 +1,22 @@
+{{- /* One entry per published page, split at headings for deep links. */ -}}
+{{- $pages := slice -}}
+{{- range .Site.RegularPages.ByDate.Reverse -}}
+  {{- if or .Draft .Params.hiddenFromSearch }}{{ continue }}{{ end -}}
+  {{- $terms := slice -}}
+  {{- range union (.GetTerms "categories") (.GetTerms "tags") -}}
+    {{- $terms = $terms | append (printf "%s" .Data.Term) (printf "%s" (partial "term-name.html" .)) -}}
+  {{- end -}}
+  {{- $sections := slice -}}
+  {{- with .Description -}}
+    {{- $sections = $sections | append (dict "id" "" "text" (. | plainify | htmlUnescape)) -}}
+  {{- end -}}
+  {{- $html := replaceRE `(<h[1-6] [^>]*id="([^"]+)"[^>]*>)` "<!--search-section-->$1" .Content -}}
+  {{- range split $html "<!--search-section-->" -}}
+    {{- $id := "" -}}
+    {{- with findRESubmatch `^<h[1-6] [^>]*id="([^"]+)"` . 1 }}{{ $id = index . 0 1 }}{{ end -}}
+    {{- $text := . | plainify | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace -}}
+    {{- if $text }}{{ $sections = $sections | append (dict "id" $id "text" $text) }}{{ end -}}
+  {{- end -}}
+  {{- $pages = $pages | append (dict "title" .Title "uri" .RelPermalink "post" (eq .Section "posts") "terms" (uniq $terms) "sections" $sections) -}}
+{{- end -}}
+{{- $pages | jsonify -}}

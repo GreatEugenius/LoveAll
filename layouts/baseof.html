@@ -21,11 +21,17 @@
 {{ $en := eq .Lang "en" }}
 {{ $bilingual := eq (len .Site.Home.Translations) 1 }}
 {{ $back := cond $en "Return to cover" "返回扉页" }}
+{{ $search := .Site.Home.OutputFormats.Get "JSON" }}
 <body>
   {{ if .IsHome }}
   <script>if(location.hash!=='#read')document.body.classList.add('at-cover')</script>
   {{ end }}
   <div class="switchbar wrap">
+    {{ if $search }}
+    <button type="button" class="search-toggle" hidden aria-label="{{ if $en }}Search{{ else }}搜索{{ end }}" aria-haspopup="dialog" aria-controls="search">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+    </button>
+    {{ end }}
     {{ if $bilingual }}{{ partial "language.html" . }}{{ end }}
     {{ if .IsHome }}
     <button type="button" class="page-switch" hidden aria-controls="read"
@@ -88,6 +94,7 @@
       {{ end }}
     </footer>
   </div>
+  {{ if $search }}{{ partial "search.html" (dict "Lang" .Lang "index" $search.RelPermalink "posts" (.Site.GetPage "/posts")) }}{{ end }}
   {{ if .IsHome }}<script>{{ readFile "static/entry.js" | safeJS }}</script>{{ end }}
 </body>
 </html>
