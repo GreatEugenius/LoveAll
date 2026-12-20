@@ -1,7 +1,7 @@
 /* Paper, ink and the one accent shared by the wordmark and the court. */
 :root {
   color-scheme:light dark;
-  --page:#fafafa; --ink:#222222; --sub:#656565; --rule:#dedede; --clay:#ae421e;
+  --page:#fbfaf9; --ink:#252321; --sub:#68635f; --rule:#e0dcd9; --clay:#ae421e;
   --serif:"Baskerville","Times New Roman","Songti SC",STSong,serif;
   --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft Yahei",sans-serif;
   --syntax-string:#216644; --syntax-fn:#295c88; --syntax-key:#864174;
@@ -84,6 +84,12 @@ html:has(.cover){overscroll-behavior-y:contain}
 .menu [aria-current]{color:var(--ink);text-decoration:underline;text-underline-offset:6px;text-decoration-color:var(--clay)}
 .menu .lang{color:var(--ink);padding-left:20px;position:relative}
 .lang::before{content:"";position:absolute;left:0;top:14px;height:16px;border-left:1px solid var(--rule)}
+/* Keep both headers aligned independently of the reading column. */
+@media(min-width:681px){
+  .coverbar,.menu{width:min(88%,1280px);font-size:14px}
+  .menu,.menu nav{column-gap:clamp(22px,2.4vw,34px)}
+  .menu .lang{padding-left:clamp(18px,2vw,28px)}
+}
 main.wrap{min-height:48svh}
 .lead{display:grid;grid-template-columns:minmax(0,1fr) 37%;align-items:center;gap:4%;padding:clamp(56px,9svh,104px) 0 78px}
 .leadcopy{overflow-wrap:anywhere}
