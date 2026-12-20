@@ -1,0 +1,20 @@
+{{- /* Prefer the site's icons. A new site still gets the theme's tennis ball. */ -}}
+{{- $ico := fileExists "static/favicon.ico" -}}
+{{- $png := fileExists "static/favicon-96x96.png" -}}
+{{- if $ico }}
+  <link rel="icon" href="{{ "favicon.ico" | relURL }}" sizes="16x16 32x32 48x48">
+{{- end }}
+{{- if $png }}
+  <link rel="icon" href="{{ "favicon-96x96.png" | relURL }}" type="image/png" sizes="96x96">
+{{- end }}
+{{- if fileExists "static/favicon.svg" }}
+  <link rel="icon" href="{{ "favicon.svg" | relURL }}" type="image/svg+xml" sizes="any">
+{{- else if not (or $ico $png) }}
+  <link rel="icon" href="{{ "ball.svg" | relURL }}" type="image/svg+xml">
+{{- end }}
+{{- if fileExists "static/apple-touch-icon.png" }}
+  <link rel="apple-touch-icon" href="{{ "apple-touch-icon.png" | relURL }}" sizes="180x180">
+{{- end }}
+{{- if fileExists "static/site.webmanifest" }}
+  <link rel="manifest" href="{{ "site.webmanifest" | relURL }}">
+{{- end -}}

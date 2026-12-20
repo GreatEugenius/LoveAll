@@ -9,7 +9,7 @@
   <title>{{ if not .IsHome }}{{ if eq .Kind "term" }}{{ partial "term-name.html" . }}{{ else }}{{ .Title }}{{ end }} · {{ end }}{{ .Site.Title }}</title>
   <meta name="description" content="{{ .Description | default .Site.Params.description }}">
   <link rel="stylesheet" href="{{ "journal.css" | relURL }}">
-  <link rel="icon" href="{{ "ball.svg" | relURL }}" type="image/svg+xml">
+  {{ partial "icons.html" . }}
   {{ with .Site.Home.OutputFormats.Get "rss" }}<link rel="alternate" type="application/rss+xml" href="{{ .RelPermalink }}">{{ end }}
   {{ if .IsHome }}<script src="{{ "entry.js" | relURL }}" defer></script>{{ end }}
 </head>

@@ -72,4 +72,6 @@ featured = true
 
 ## 调整外观
 
+默认标签页图标是一颗网球。在站点的 `static/` 放入 `favicon.svg`、`favicon-96x96.png` 或 `favicon.ico` 即可覆盖它。主题也会自动引用同一目录中的 `apple-touch-icon.png` 和 `site.webmanifest`。
+
 [样式表](static/journal.css) 顶部定义了浅色和暗色变量。浅色背景为 `#FBFAF9`，暗色背景为 `#191916`，红土色用于网球、链接和选读标记。站点可以通过同路径文件覆盖主题模板和静态资源。
