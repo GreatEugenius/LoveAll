@@ -75,6 +75,7 @@ html:has(.cover){overscroll-behavior-y:contain}
 @keyframes recede{to{opacity:0;transform:translateY(-23svh) scale(.58)}}
 @keyframes rise{from{opacity:0;transform:translateY(70px)}to{opacity:1;transform:none}}
 /* Reading navigation */
+.book{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
 .mast{position:sticky;top:0;z-index:2;background:var(--page)}
 .menu{gap:28px;padding-bottom:12px}
 .menu nav,.links,.meta{display:flex;align-items:center;flex-wrap:wrap;gap:0 21px}
@@ -84,13 +85,19 @@ html:has(.cover){overscroll-behavior-y:contain}
 .menu [aria-current]{color:var(--ink);text-decoration:underline;text-underline-offset:6px;text-decoration-color:var(--clay)}
 .menu .lang{color:var(--ink);padding-left:20px;position:relative}
 .lang::before{content:"";position:absolute;left:0;top:14px;height:16px;border-left:1px solid var(--rule)}
-/* Keep both headers aligned independently of the reading column. */
+/* The page edges share a wider measure than the reading column. */
 @media(min-width:681px){
-  .coverbar,.menu{width:min(88%,1280px);font-size:14px}
+  .coverbar,.menu,footer.wrap{width:min(88%,1280px)}
+  .coverbar,.menu{font-size:14px}
   .menu,.menu nav{column-gap:clamp(22px,2.4vw,34px)}
   .menu .lang{padding-left:clamp(18px,2vw,28px)}
+  footer .links{column-gap:0}
+  footer .links a{position:relative;padding-inline:clamp(12px,1.25vw,18px)}
+  footer .links a:first-child{padding-left:0}
+  footer .links a:last-child{padding-right:0}
+  footer .links a+a::before{content:"";position:absolute;left:0;height:1em;border-left:1px solid var(--rule)}
 }
-main.wrap{min-height:48svh}
+main.wrap{flex:1 0 auto;margin-block:0}
 .lead{display:grid;grid-template-columns:minmax(0,1fr) 37%;align-items:center;gap:4%;padding:clamp(56px,9svh,104px) 0 78px}
 .leadcopy{overflow-wrap:anywhere}
 .leadcopy small,.strip,.meta,.year,.count,.row time,.back,.all,footer{font:13px/1.5 var(--sans);color:var(--sub)}
@@ -107,7 +114,7 @@ main.wrap{min-height:48svh}
 .row span:first-child{overflow-wrap:anywhere;text-wrap:balance}
 .row time,.count{white-space:nowrap;font-variant-numeric:tabular-nums}
 .all{margin-top:20px}
-footer.wrap{margin-top:70px;padding:20px 0 calc(40px + env(safe-area-inset-bottom));border-top:1px solid var(--rule)}
+footer.wrap{margin-block:clamp(72px,9svh,112px) 0;padding:12px 0 calc(16px + env(safe-area-inset-bottom));border-top:1px solid var(--rule)}
 .links{font-size:13px}
 footer .all{margin:0}
 .contact{margin:-26px 0 42px;padding-bottom:13px;border-bottom:1px solid var(--rule)}
@@ -177,8 +184,8 @@ article{padding-top:44px}
   .leadcopy p{font-size:16px}
   .row{font-size:18px}
   .row time,.count{font-size:12px}
-  footer.wrap{align-items:flex-start;flex-direction:column;gap:0;margin-top:50px}
-  .links{gap:0 16px}
+  footer.wrap{flex-wrap:wrap;gap:0;margin-top:50px}
+  footer .links{width:100%;justify-content:space-between;gap:0 8px}
   .contact{margin:-12px 0 30px}
   .contact .links{gap:0 17px;font-size:14px}
   .page-title{margin:36px 0 26px}
