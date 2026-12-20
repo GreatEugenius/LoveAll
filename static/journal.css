@@ -24,7 +24,11 @@ h1,h2,p{margin:0;font-weight:400}
 body.at-cover{overflow:hidden}
 html:has(.cover){overscroll-behavior-y:contain}
 .at-cover .book{visibility:hidden}
-.at-cover .cover,.entering .cover{display:block}
+.at-cover .cover,.entering .cover,.revealing .cover{display:block}
+/* Slide the opaque reading page off the stationary cover. */
+.revealing{overflow:hidden}
+.revealing .book{position:relative;z-index:6;background:var(--page)}
+.revealing .cover{pointer-events:none}
 .cover,.flight{position:fixed;inset:0;z-index:5}
 .coverbar,.menu{display:flex;align-items:center;justify-content:space-between;font:13px var(--sans);color:var(--sub);padding-top:calc(24px + env(safe-area-inset-top))}
 .coverbar{position:relative;z-index:1;pointer-events:none}
@@ -34,7 +38,11 @@ html:has(.cover){overscroll-behavior-y:contain}
 .enter{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;width:100%;height:100%;padding:0 0 3svh;border:0;color:var(--ink);background:transparent;cursor:pointer;touch-action:manipulation}
 .enter:focus-visible{outline-offset:-7px}
 .mark{white-space:nowrap;font:clamp(38px,12vw,92px)/1.08 var(--serif);letter-spacing:-.051em}
-.origin{display:inline-block;line-height:0}
+.word,.letter,.origin{display:inline-block}
+.letter{transform-origin:50% 82%}
+.origin{position:relative;line-height:0}
+.origin::after{content:"";position:absolute;left:60%;bottom:0;width:40px;height:44px;transform:translate(-50%,30%)}
+.origin .tennis{pointer-events:none}
 .intro{max-width:87%;text-wrap:balance;font:16px/1.6 var(--serif);margin-top:22px;color:var(--sub)}
 .flight{z-index:6;pointer-events:none;inset:0 auto auto 0;width:24px;height:24px}
 .flight .tennis{width:100%;height:100%;margin:0;display:block}
@@ -42,9 +50,9 @@ html:has(.cover){overscroll-behavior-y:contain}
 .entering .mark .tennis,.entering .landing{visibility:hidden}
 .entering{overflow:hidden}
 @media(prefers-reduced-motion:no-preference){
-  .at-cover .mark>span:first-child{display:inline-block;animation:arrive .85s both}
-  .at-cover .origin .tennis{animation:bounce 1.08s .16s both}
-  .at-cover .intro{animation:arrive .7s .58s both}
+  .opening .word{animation:arrive .52s both}
+  .opening .intro{animation:arrive .7s .58s both}
+  .revealing .mark{transform:scale(.9)}
   .entering :is(.coverbar,.intro){animation:away .32s both}
   .entering .mark{animation:recede .8s cubic-bezier(.3,0,.17,1) both}
   .entering :is(.mast,.leadcopy>*,.row,.strip,.all,footer,.court>g,.trail,.illustration){
@@ -62,15 +70,6 @@ html:has(.cover){overscroll-behavior-y:contain}
   .entering .all,.entering footer{--delay:.96s}
 }
 @keyframes arrive{from{opacity:0;transform:translateY(14px);filter:blur(5px)}to{opacity:1;transform:none;filter:none}}
-@keyframes bounce{
-  0%{opacity:0;transform:translate(-3em,-3.9em) rotate(-310deg);animation-timing-function:ease-in}
-  12%{opacity:1}
-  52%{transform:translate(-1.1em,0) rotate(-145deg);animation-timing-function:ease-out}
-  70%{transform:translate(-.57em,-1.02em) rotate(-90deg);animation-timing-function:ease-in}
-  87%{transform:translate(-.2em,0) rotate(-51deg);animation-timing-function:ease-out}
-  93%{transform:translate(-.1em,-.17em) rotate(-42deg);animation-timing-function:ease-in}
-  100%{transform:rotate(-32deg)}
-}
 @keyframes away{to{opacity:0;transform:translateY(-44px)}}
 @keyframes recede{to{opacity:0;transform:translateY(-23svh) scale(.58)}}
 @keyframes rise{from{opacity:0;transform:translateY(70px)}to{opacity:1;transform:none}}

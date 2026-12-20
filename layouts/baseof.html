@@ -23,7 +23,7 @@
       {{ range .Translations }}<a lang="{{ .Language.LanguageCode | default .Lang }}" href="{{ .RelPermalink }}">{{ .Language.LanguageName | default .Lang }}</a>{{ end }}
     </div>
     <button class="enter" type="button" aria-label="{{ if $en }}Enter {{ .Site.Title }}{{ else }}进入 {{ .Site.Title }} 阅读{{ end }}">
-      <span class="mark"><span>{{ .Site.Title }}</span><span class="origin">{{ partial "ball.html" . }}</span></span>
+      <span class="mark"><span class="word">{{ .Site.Title }}</span><span class="origin">{{ partial "ball.html" . }}</span></span>
       {{ with .Site.Params.intro }}<span class="intro">{{ . }}</span>{{ end }}
     </button>
   </section>
