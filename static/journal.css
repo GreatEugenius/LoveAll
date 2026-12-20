@@ -70,8 +70,8 @@ html:has(.cover),body:has(.cover){overscroll-behavior-y:none}
 .flight:not([hidden])~.book .landing,.entering .mark .tennis,.returning:has(.flight:not([hidden])) .mark .tennis{visibility:hidden}
 .entering{overflow:hidden}
 @media(prefers-reduced-motion:no-preference){
-  .opening .word{animation:arrive .52s both}
-  .opening .intro{animation:arrive .7s .58s both}
+  .at-cover .cover[hidden] .origin{visibility:hidden}
+  .entering.returning .book *{animation-play-state:paused}
   .revealing:not(.returning) .mark{transform:scale(.9)}
   .entering :is(.coverbar,.intro){animation:away .32s both}
   .entering .mark{animation:recede .8s cubic-bezier(.3,0,.17,1) both}
@@ -89,7 +89,6 @@ html:has(.cover),body:has(.cover){overscroll-behavior-y:none}
   .entering .row+.row+.row{--delay:.91s}
   .entering .all,.entering footer{--delay:.96s}
 }
-@keyframes arrive{from{opacity:0;transform:translateY(14px);filter:blur(5px)}to{opacity:1;transform:none;filter:none}}
 @keyframes away{to{opacity:0;transform:translateY(-44px)}}
 @keyframes recede{to{opacity:0;transform:translateY(-23svh) scale(.58)}}
 @keyframes rise{from{opacity:0;transform:translateY(70px)}to{opacity:1;transform:none}}

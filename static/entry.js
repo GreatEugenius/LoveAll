@@ -8,7 +8,7 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const toggle = document.querySelector('.page-switch')
   const language = document.querySelector('.switchbar .lang')
-  let flight, finishTimer
+  let flight, finishTimer, restingDot
   function setReading(reading) {
     toggle.setAttribute('aria-expanded', String(reading))
     toggle.setAttribute('aria-label', reading ? toggle.dataset.close : toggle.dataset.open)
@@ -71,7 +71,6 @@
     const frames = []
     let prev = opening ? {x:stops[0].x - em*.48, y:-em*2.15} : {x:0,y:0}
     let time = 0
-    const delay = opening ? 100 : 0
     function arc(next, ms, lift, fromRest = false) {
       for (let i = frames.length ? 1 : 0; i <= 24; i++) {
         const t = i/24
@@ -87,7 +86,7 @@
       if (next.letter) next.letter.animate([
         {transform:'none'}, {transform:'translateY(.052em) scaleY(.95)',offset:.18},
         {transform:'translateY(-.018em)',offset:.58}, {transform:'none'}
-      ],{delay:delay+time-12,duration:320,easing:'ease-out'})
+      ],{delay:time-12,duration:320,easing:'ease-out'})
     }
     for (const [i,stop] of stops.entries()) {
       const first = i === 0
@@ -102,14 +101,19 @@
     arc({x:0,y:0},close ? 340 : 520,em*(close ? .31 : 1.08))
     arc({x:0,y:0},190,em*.11)
     for (const f of frames) f.offset /= time
-    rally = dot.animate(frames,{duration:time,delay,fill:'backwards'})
+    rally = dot.animate(frames,{duration:time})
     rally.onfinish = () => { rally = null }
   }
 
-  word.addEventListener('pointerover', event => {
-    if (event.pointerType !== 'mouse' || !event.target.matches('.letter') || rally) return
+  // Revealing a letter under a stationary cursor fires pointerover in Safari.
+  // Only intentional movement should start a new rally.
+  word.addEventListener('pointermove', event => {
+    if (event.pointerType !== 'mouse' || rally || event.buttons ||
+        (!event.movementX && !event.movementY) || !body.classList.contains('at-cover')) return
     clearTimeout(hoverTimer)
-    hoverTimer = setTimeout(() => playRally(event.target), 85)
+    if (event.target.matches('.letter')) {
+      hoverTimer = setTimeout(() => playRally(event.target), 85)
+    }
   })
   word.addEventListener('pointerout', () => clearTimeout(hoverTimer))
   origin.addEventListener('click', event => {
@@ -131,7 +135,10 @@
   }
 
   function hideFlight() {
-    flight?.cancel()
+    if (flight) {
+      flight.onfinish = null
+      flight.cancel()
+    }
     flight = null
     ball.hidden = true
   }
@@ -148,7 +155,6 @@
   function showPage() {
     resetSlide()
     stopRally()
-    body.classList.remove('opening')
     const reading = location.hash === '#read'
     setReading(reading)
     if (reading) {
@@ -177,10 +183,11 @@
   function enter() {
     if (!body.classList.contains('at-cover')) return
     const animated = canAnimate && !reduced.matches
-    const start = animated && court ? ballPosition() : null
+    const moving = animated && court && rally ? ballPosition() : null
     stopRally()
     zoom?.cancel()
-    body.classList.remove('opening')
+    restingDot = animated && court ? ballPosition() : null
+    const start = moving || restingDot
     history.replaceState(history.state, '', '#read')
     setReading(true)
     if (!animated) return finish()
@@ -212,13 +219,21 @@
     }
   }
 
-  function returnBall(ms) {
-    if (!court) return
+  function returnBall(ms, end = ballPosition()) {
     const area = court.getBoundingClientRect()
     const k = area.width/246
-    const x = area.left+121*k, y = area.top+24*k
+    let x = area.left+121*k, y = area.top+24*k, size = 24*.49*k, spin = -32
+    if (flight) {
+      // Interrupt without teleporting to the court or losing the seam angle.
+      const rect = ball.getBoundingClientRect()
+      const m = new DOMMatrixReadOnly(getComputedStyle(ball).transform)
+      x = rect.left+rect.width/2
+      y = rect.top+rect.height/2
+      size = 24*Math.hypot(m.a,m.b)
+      spin = Math.atan2(m.b,m.a)*180/Math.PI
+      hideFlight()
+    }
     if (y < 0 || y > innerHeight) return
-    const end = ballPosition()
     const lift = Math.min(innerHeight*.16, y*.7, 144)
     fly(ms, t => {
       const travel = Math.min(1,t/.8)
@@ -228,7 +243,7 @@
       return {
         x:x+(end.x-x)*u+Math.min(innerWidth*.06,68)*arc,
         y:y+(end.y-y)*travel-lift*arc-2*end.size*bounce*(1-bounce),
-        size:24*.49*k+(end.size-24*.49*k)*u, spin:328-360*u
+        size:size+(end.size-size)*u, spin:spin+(-392-spin)*u
       }
     })
   }
@@ -236,7 +251,7 @@
   // A gesture that began in the article list must stop at the top first.
   function atReadingTop() {
     return location.hash === '#read' && scrollY <= 0 && !body.classList.contains('revealing') &&
-      !body.classList.contains('entering') && !book.inert
+      !slide && (!book.inert || body.classList.contains('entering'))
   }
 
   // Keep the cover behind the reading page until the entire page has slid away.
@@ -270,19 +285,34 @@
       if (keyboard) button.focus({preventScroll:true})
       return
     }
-    reveal()
     const start = book.getBoundingClientRect().top + scrollY
     resetNudge()
-    const end = open ? innerHeight : 0
-    const ms = open ? Math.max(180, 405*(1-start/innerHeight)) : 210
-    slide = book.animate([
-      {transform:'translateY('+start+'px)'}, {transform:'translateY('+end+'px)'}
-    ],{duration:ms,fill:'forwards',easing:open ? 'cubic-bezier(.29,.13,.42,1)' : 'ease-out'})
-    if (open) {
+    if (open && body.classList.contains('entering')) {
+      // Keep the partially visible page exactly where it is as it fades away.
+      clearTimeout(finishTimer)
       body.classList.add('returning')
-      returnBall(ms+230)
-      zoom = mark.animate([{transform:'scale(.9)'},{transform:'scale(1)'}],
-        {duration:ms+230,fill:'backwards',easing:'cubic-bezier(.34,0,.16,1)'})
+      for (const animation of cover.getAnimations({subtree:true})) {
+        animation.reverse()
+        animation.playbackRate = -2
+      }
+      slide = book.animate([
+        {opacity:1,transform:'translateY('+start+'px)'},
+        {opacity:0,transform:'translateY(18vh)'}
+      ],{duration:400,fill:'forwards',easing:'ease-out'})
+      if (court) returnBall(560, restingDot)
+    } else {
+      reveal()
+      const end = open ? innerHeight : 0
+      const ms = open ? Math.max(180, 405*(1-start/innerHeight)) : 210
+      slide = book.animate([
+        {transform:'translateY('+start+'px)'}, {transform:'translateY('+end+'px)'}
+      ],{duration:ms,fill:'forwards',easing:open ? 'cubic-bezier(.29,.13,.42,1)' : 'ease-out'})
+      if (open) {
+        body.classList.add('returning')
+        if (court) returnBall(ms+230)
+        zoom = mark.animate([{transform:'scale(.9)'},{transform:'scale(1)'}],
+          {duration:ms+230,fill:'backwards',easing:'cubic-bezier(.34,0,.16,1)'})
+      }
     }
     const last = flight || slide
     last.onfinish = () => {
@@ -349,6 +379,14 @@
     if (!body.classList.contains('revealing')) {
       if (dy < -4 || dx > Math.max(8,dy)) return cancelPull()
       if (dy < 6 || dy < dx*1.5 || !atReadingTop()) return
+      if (body.classList.contains('entering')) {
+        if (event.cancelable) event.preventDefault()
+        if (dy > 64) {
+          touch = null
+          settle(true)
+        }
+        return
+      }
       reveal()
     }
     if (event.cancelable) event.preventDefault()
@@ -374,10 +412,7 @@
   })
   toggle.addEventListener('click', () => {
     if (body.classList.contains('at-cover')) enter()
-    else if (!slide && !book.inert) {
-      if (body.classList.contains('entering')) finish()
-      settle(true)
-    }
+    else if (!slide) settle(true)
   })
   button.addEventListener('click', enter)
   window.addEventListener('hashchange', showPage)
@@ -393,8 +428,5 @@
   window.addEventListener('resize', stopMotion)
   reduced.addEventListener('change', stopMotion)
   showPage()
-  if (body.classList.contains('at-cover')) {
-    body.classList.add('opening')
-    playRally(null,true)
-  }
+  if (body.classList.contains('at-cover')) playRally(null,true)
 })()

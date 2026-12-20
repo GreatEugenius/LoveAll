@@ -8,10 +8,15 @@
   <meta name="theme-color" media="(prefers-color-scheme:dark)" content="#191916">
   <title>{{ if not .IsHome }}{{ if eq .Kind "term" }}{{ partial "term-name.html" . }}{{ else }}{{ .Title }}{{ end }} · {{ end }}{{ .Site.Title }}</title>
   <meta name="description" content="{{ .Description | default .Site.Params.description }}">
-  <link rel="stylesheet" href="{{ "journal.css" | relURL }}?v={{ readFile "static/journal.css" | sha256 | printf "%.12s" }}">
+  {{- $css := readFile "static/journal.css" -}}
+  {{ if .IsHome }}
+  {{/* Both cover views can paint and respond with just the HTML request. */}}
+  <style>{{ $css | safeCSS }}</style>
+  {{ else }}
+  <link rel="stylesheet" href="{{ "journal.css" | relURL }}?v={{ $css | sha256 | printf "%.12s" }}">
+  {{ end }}
   {{ partial "icons.html" . }}
   {{ with .Site.Home.OutputFormats.Get "rss" }}<link rel="alternate" type="application/rss+xml" href="{{ .RelPermalink }}">{{ end }}
-  {{ if .IsHome }}<script src="{{ "entry.js" | relURL }}?v={{ readFile "static/entry.js" | sha256 | printf "%.12s" }}" defer></script>{{ end }}
 </head>
 {{ $en := eq .Lang "en" }}
 {{ $bilingual := eq (len .Site.Home.Translations) 1 }}
@@ -83,5 +88,6 @@
       {{ end }}
     </footer>
   </div>
+  {{ if .IsHome }}<script>{{ readFile "static/entry.js" | safeJS }}</script>{{ end }}
 </body>
 </html>
