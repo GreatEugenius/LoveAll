@@ -8,10 +8,10 @@
   <meta name="theme-color" media="(prefers-color-scheme:dark)" content="#191916">
   <title>{{ if not .IsHome }}{{ if eq .Kind "term" }}{{ partial "term-name.html" . }}{{ else }}{{ .Title }}{{ end }} · {{ end }}{{ .Site.Title }}</title>
   <meta name="description" content="{{ .Description | default .Site.Params.description }}">
-  <link rel="stylesheet" href="{{ "journal.css" | relURL }}">
+  <link rel="stylesheet" href="{{ "journal.css" | relURL }}?v={{ readFile "static/journal.css" | sha256 | printf "%.12s" }}">
   {{ partial "icons.html" . }}
   {{ with .Site.Home.OutputFormats.Get "rss" }}<link rel="alternate" type="application/rss+xml" href="{{ .RelPermalink }}">{{ end }}
-  {{ if .IsHome }}<script src="{{ "entry.js" | relURL }}" defer></script>{{ end }}
+  {{ if .IsHome }}<script src="{{ "entry.js" | relURL }}?v={{ readFile "static/entry.js" | sha256 | printf "%.12s" }}" defer></script>{{ end }}
 </head>
 {{ $en := eq .Lang "en" }}
 <body>
