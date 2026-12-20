@@ -1,4 +1,5 @@
 {{ $en := eq .Lang "en" }}
+{{ $feed := .Site.Home.OutputFormats.Get "rss" }}
 <nav class="links" aria-label="{{ if $en }}Contact and subscribe{{ else }}联系与订阅{{ end }}">
   {{ with .Site.Params.social }}
     {{ with .github }}<a href="https://github.com/{{ . }}" target="_blank" rel="noopener noreferrer">GitHub</a>{{ end }}
@@ -6,5 +7,17 @@
     {{ with .telegram }}<a href="https://t.me/{{ . }}" target="_blank" rel="noopener noreferrer">Telegram</a>{{ end }}
     {{ with .email }}<a href="mailto:{{ . }}">{{ if $en }}Email{{ else }}邮箱{{ end }}</a>{{ end }}
   {{ end }}
-  {{ with .Site.Home.OutputFormats.Get "rss" }}<a data-feed href="{{ .RelPermalink }}">RSS</a>{{ end }}
+  {{ with $feed }}
+    <a href="{{ .Permalink }}" type="application/rss+xml" title="{{ if $en }}Open in your RSS reader{{ else }}在 RSS 阅读器中打开{{ end }}">RSS</a>
+  {{ end }}
 </nav>
+{{ if $feed }}
+<script>
+  // Keep the HTTPS address for link copying, modified clicks and non-JS clients.
+  document.querySelector('.links a[type="application/rss+xml"]').addEventListener('click', event => {
+    if (event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+    event.preventDefault()
+    location.href = 'feed:' + event.currentTarget.href
+  })
+</script>
+{{ end }}

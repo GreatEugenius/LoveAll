@@ -4,6 +4,9 @@ theme = "LoveAll"
 defaultContentLanguage = "zh-cn"
 hasCJKLanguage = true
 
+[services.rss]
+  limit = 10
+
 [outputs]
   home = ["HTML", "RSS", "JSON"]
 

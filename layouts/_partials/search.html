@@ -46,8 +46,14 @@
   }
   toggle.hidden = false
   toggle.addEventListener('click', open)
+  dialog.addEventListener('close', () => document.body.classList.remove('dialog-open'))
+  dialog.addEventListener('click', event => {
+    if (event.target !== dialog) return
+    const r = dialog.getBoundingClientRect()
+    if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) dialog.close()
+  })
   document.addEventListener('keydown', event => {
-    if (document.body.classList.contains('dialog-open') || event.defaultPrevented || event.isComposing || event.altKey || event.shiftKey) return
+    if (dialog.open || event.defaultPrevented || event.isComposing || event.altKey || event.shiftKey) return
     if (event.target.isContentEditable || event.target.matches('input,textarea,select')) return
     if ((event.ctrlKey || event.metaKey) ? event.key.toLowerCase() === 'k' : event.key === '/') {
       event.preventDefault()

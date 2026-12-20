@@ -16,12 +16,11 @@
   <link rel="stylesheet" href="{{ "journal.css" | relURL }}?v={{ $css | sha256 | printf "%.12s" }}">
   {{ end }}
   {{ partial "icons.html" . }}
-  {{ with .Site.Home.OutputFormats.Get "rss" }}<link rel="alternate" type="application/rss+xml" href="{{ .RelPermalink }}">{{ end }}
+  {{ with .Site.Home.OutputFormats.Get "rss" }}<link rel="alternate" type="application/rss+xml" title="{{ $.Site.Title }} RSS ({{ $.Language.LanguageCode | default $.Lang }})" href="{{ .Permalink }}">{{ end }}
 </head>
 {{ $en := eq .Lang "en" }}
 {{ $bilingual := eq (len .Site.Home.Translations) 1 }}
 {{ $back := cond $en "Return to cover" "返回扉页" }}
-{{ $feed := .Site.Home.OutputFormats.Get "RSS" }}
 {{ $search := .Site.Home.OutputFormats.Get "JSON" }}
 <body>
   {{ if .IsHome }}
@@ -96,19 +95,6 @@
     </footer>
   </div>
   {{ if $search }}{{ partial "search.html" (dict "Lang" .Lang "index" $search.RelPermalink "posts" (.Site.GetPage "/posts")) }}{{ end }}
-  {{ if $feed }}{{ partial "subscribe.html" (dict "Lang" .Lang "Permalink" $feed.Permalink "RelPermalink" $feed.RelPermalink) }}{{ end }}
-  {{ if or $search $feed }}
-  <script>
-  for (const dialog of document.querySelectorAll('#search, #subscribe')) {
-    dialog.addEventListener('close', () => document.body.classList.remove('dialog-open'))
-    dialog.addEventListener('click', event => {
-      if (event.target !== dialog) return
-      const r = dialog.getBoundingClientRect()
-      if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) dialog.close()
-    })
-  }
-  </script>
-  {{ end }}
   {{ if .IsHome }}<script>{{ readFile "static/entry.js" | safeJS }}</script>{{ end }}
 </body>
 </html>
