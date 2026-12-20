@@ -22,7 +22,7 @@ h1,h2,p{margin:0;font-weight:400}
 .tennis{display:inline-block;vertical-align:baseline;width:.21em;height:.21em;margin-left:.12em;color:var(--clay);transform:rotate(-32deg)}
 /* Cover and reading room occupy the same viewport. */
 body.at-cover{overflow:hidden}
-html:has(.cover){overscroll-behavior-y:contain}
+html:has(.cover),body:has(.cover){overscroll-behavior-y:none}
 .at-cover .book{visibility:hidden}
 .at-cover .cover,.entering .cover,.revealing .cover{display:block}
 /* Slide the opaque reading page off the stationary cover. */
@@ -34,7 +34,27 @@ html:has(.cover){overscroll-behavior-y:contain}
 .coverbar{position:relative;z-index:1;pointer-events:none}
 .coverbar a,.menu a,.links a,.all,.back,.signature,.strip a,.meta a{min-height:44px;display:inline-flex;align-items:center}
 .coverbar a,.lang{pointer-events:auto;min-width:44px}
-.coverbar a:last-child,.lang{justify-content:flex-end}
+.coverbar a:not(:first-child),.lang{justify-content:flex-end}
+/* The same control stays in place while the two pages move past it. */
+.switchbar{position:fixed;inset:0 0 auto;z-index:8;pointer-events:none}
+.page-switch{position:absolute;right:-7px;top:calc(24px + env(safe-area-inset-top));width:44px;height:44px;border:0;padding:0;background:none;color:var(--ink);pointer-events:auto;cursor:pointer;border-radius:50%}
+.switchbar>:is(.languages,.lang){position:absolute;top:calc(24px + env(safe-area-inset-top));right:48px;pointer-events:auto}
+.switchbar>.lang{display:flex;align-items:center;min-height:44px;font:13px var(--sans)}
+.switchbar~.cover .coverbar,.switchbar~.book .menu{padding-right:52px}
+.switchbar:has(.lang)~.book .menu{padding-right:144px}
+.page-switch span{display:block;position:relative;margin:auto;width:30px;height:30px;border:1.6px solid currentColor;border-radius:50%;transition:transform .54s cubic-bezier(.25,.7,.2,1)}
+.page-switch span::before,.page-switch span::after{content:"";position:absolute;top:50%;left:50%;width:2.4px;height:14px;background:currentColor;border-radius:2px;transition:transform .44s cubic-bezier(.3,0,.2,1)}
+.page-switch span::before{transform:translate(-50%,-50%) translateY(-5.6px) scale(1.3,.23)}
+.page-switch span::after{transform:translate(-50%,-50%) translateY(2.5px) scaleY(.65)}
+.page-switch:not([hidden]){display:grid;place-items:center}
+.page-switch:is(a,[aria-expanded=true]) span{transform:rotate(135deg)}
+.page-switch:is(a,[aria-expanded=true]) span::before{transform:translate(-50%,-50%) rotate(90deg)}
+.page-switch:is(a,[aria-expanded=true]) span::after{transform:translate(-50%,-50%)}
+@media(hover:hover){
+  .page-switch:hover{color:var(--clay)}
+  .page-switch:hover span{scale:1.06}
+  .page-switch span{transition-property:transform,scale;transition-duration:.54s,.2s}
+}
 .enter{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;width:100%;height:100%;padding:0 0 3svh;border:0;color:var(--ink);background:transparent;cursor:pointer;touch-action:manipulation}
 .enter:focus-visible{outline-offset:-7px}
 .mark{white-space:nowrap;font:clamp(38px,12vw,92px)/1.08 var(--serif);letter-spacing:-.051em}
@@ -44,15 +64,15 @@ html:has(.cover){overscroll-behavior-y:contain}
 .origin::after{content:"";position:absolute;left:60%;bottom:0;width:40px;height:44px;transform:translate(-50%,30%)}
 .origin .tennis{pointer-events:none}
 .intro{max-width:87%;text-wrap:balance;font:16px/1.6 var(--serif);margin-top:22px;color:var(--sub)}
-.flight{z-index:6;pointer-events:none;inset:0 auto auto 0;width:24px;height:24px}
-.flight .tennis{width:100%;height:100%;margin:0;display:block}
+.flight{z-index:7;pointer-events:none;inset:0 auto auto 0;width:24px;height:24px}
+.flight .tennis{width:100%;height:100%;margin:0;display:block;transform:none}
 .entering .cover{pointer-events:none}
-.entering .mark .tennis,.entering .landing{visibility:hidden}
+.flight:not([hidden])~.book .landing,.entering .mark .tennis,.returning:has(.flight:not([hidden])) .mark .tennis{visibility:hidden}
 .entering{overflow:hidden}
 @media(prefers-reduced-motion:no-preference){
   .opening .word{animation:arrive .52s both}
   .opening .intro{animation:arrive .7s .58s both}
-  .revealing .mark{transform:scale(.9)}
+  .revealing:not(.returning) .mark{transform:scale(.9)}
   .entering :is(.coverbar,.intro){animation:away .32s both}
   .entering .mark{animation:recede .8s cubic-bezier(.3,0,.17,1) both}
   .entering :is(.mast,.leadcopy>*,.row,.strip,.all,footer,.court>g,.trail,.illustration){
@@ -81,15 +101,28 @@ html:has(.cover){overscroll-behavior-y:contain}
 .menu nav{margin-left:auto}
 .menu .brand{font:26px/1 var(--serif);letter-spacing:-1.1px;color:var(--ink);white-space:nowrap;align-items:baseline;padding-top:10px}
 .brand .tennis{width:7px;height:7px;margin-left:4px}
-.menu [aria-current]{color:var(--ink);text-decoration:underline;text-underline-offset:6px;text-decoration-color:var(--clay)}
-.menu .lang{color:var(--ink);padding-left:20px;position:relative}
-.lang::before{content:"";position:absolute;left:0;top:14px;height:16px;border-left:1px solid var(--rule)}
+.menu nav [aria-current]{color:var(--ink);text-decoration:underline;text-underline-offset:6px;text-decoration-color:var(--clay)}
+/* A single movable dot marks the language in both views. */
+.languages{display:flex;position:relative;align-items:center;font:500 12px/1 var(--sans);color:var(--sub)}
+.languages>*{display:inline-flex;justify-content:center;align-items:center;width:32px;height:44px;transition:color .2s,transform .24s}
+.languages .lang{position:relative;min-width:32px;justify-content:center}
+.languages .lang::before{content:"";position:absolute;inset:0 -6px}
+.languages>[lang^=zh]{font-size:14px}
+.languages>[aria-current]{color:var(--ink)}
+.languages::after{content:"";position:absolute;left:14px;bottom:5px;width:4px;height:4px;background:var(--clay);border-radius:50%;pointer-events:none;transition:transform .35s cubic-bezier(.25,.7,.28,1.3)}
+.languages:has([aria-current]:last-child)::after{transform:translateX(32px)}
+.languages:has(a:first-child:is(:focus-visible,:active))::after{transform:translateX(0)}
+.languages:has(a:last-child:is(:focus-visible,:active))::after{transform:translateX(32px)}
+@media(hover:hover){
+  .languages:has(a:first-child:hover)::after{transform:translateX(0)}
+  .languages:has(a:last-child:hover)::after{transform:translateX(32px)}
+  .languages a:hover{transform:translateY(-2px)}
+}
 /* The page edges share a wider measure than the reading column. */
 @media(min-width:681px){
-  .coverbar,.menu,footer.wrap{width:min(88%,1280px)}
+  .coverbar,.menu,.switchbar,footer.wrap{width:min(88%,1280px)}
   .coverbar,.menu{font-size:14px}
   .menu,.menu nav{column-gap:clamp(22px,2.4vw,34px)}
-  .menu .lang{padding-left:clamp(18px,2vw,28px)}
   footer .links{column-gap:0}
   footer .links a{position:relative;padding-inline:clamp(12px,1.25vw,18px)}
   footer .links a:first-child{padding-left:0}
@@ -166,14 +199,17 @@ article{padding-top:44px}
 @media(max-width:680px){
   .wrap{width:87%}
   .menu,.coverbar{padding-top:calc(12px + env(safe-area-inset-top))}
+  .page-switch{right:-9px;top:calc(12px + env(safe-area-inset-top))}
+  .page-switch span{width:26px;height:26px}
+  .switchbar>:is(.languages,.lang){top:calc(12px + env(safe-area-inset-top));right:42px}
+  .switchbar~.book .menu{grid-template-columns:1fr auto 44px;padding-right:0}
+  .switchbar:has(.lang)~.book .menu{grid-template-columns:1fr 108px;padding-right:0}
   .menu{display:grid;grid-template-columns:1fr auto;gap:0;padding-bottom:0}
   .menu nav{grid-column:1/-1;grid-row:2;width:100%;justify-content:space-between;gap:0;border-bottom:1px solid var(--rule)}
   .menu nav a{min-width:44px;justify-content:center}
   .menu nav a:first-child{justify-content:flex-start}
   .menu nav a:last-child{justify-content:flex-end}
   .menu .brand{font-size:24px}
-  .menu .lang{padding-left:0}
-  .lang::before{display:none}
   /* Balance the ball and its margin so the letters are centered. */
   .mark{font-size:14.2vw;padding-inline-start:.33em}
   .intro{font-size:14px}
@@ -193,5 +229,5 @@ article{padding-top:44px}
   .prose :is(th,td){min-width:4.25em;padding:.56em .5em}
   .prose pre{padding:12px 13px}
 }
-@media(max-height:500px){.mark{font-size:min(14vw,15svh)}.intro{margin-top:8px}.menu{padding-top:0}}
+@media(max-height:500px){.mark{font-size:min(14vw,15svh)}.intro{margin-top:8px}.menu,.coverbar{padding-top:0}.page-switch,.switchbar>:is(.languages,.lang){top:0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}

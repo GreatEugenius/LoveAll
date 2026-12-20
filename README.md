@@ -14,7 +14,7 @@ cd LoveAll/exampleSite
 hugo server --themesDir ../.. --renderToMemory
 ```
 
-打开 [扉页](http://localhost:1313/) 或 [直接阅读](http://localhost:1313/#read)。在首页顶部再次向上滚动、用手指向下拉或按 ↑ / Page Up 回到扉页。左上角站名始终回到文章首页。
+打开 [扉页](http://localhost:1313/) 或 [直接阅读](http://localhost:1313/#read)。右上角的 ⓘ 可以进入阅读页，点击 × 回到扉页。也可以在首页顶部再次向上滚动、用手指向下拉或按 ↑ / Page Up 返回。中英双语站点用小圆点标记当前语言，切换语言时会保留扉页或阅读页状态。左上角站名始终回到文章首页。
 
 ## 安装到已有站点
 

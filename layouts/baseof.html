@@ -14,14 +14,33 @@
   {{ if .IsHome }}<script src="{{ "entry.js" | relURL }}?v={{ readFile "static/entry.js" | sha256 | printf "%.12s" }}" defer></script>{{ end }}
 </head>
 {{ $en := eq .Lang "en" }}
+{{ $bilingual := eq (len .Site.Home.Translations) 1 }}
+{{ $back := cond $en "Return to cover" "返回扉页" }}
 <body>
   {{ if .IsHome }}
   <script>if(location.hash!=='#read')document.body.classList.add('at-cover')</script>
+  {{ end }}
+  <div class="switchbar wrap">
+    {{ if $bilingual }}{{ partial "language.html" . }}{{ end }}
+    {{ if .IsHome }}
+    <button type="button" class="page-switch" hidden aria-controls="read"
+      data-open="{{ if $en }}Show reading page{{ else }}展开阅读页{{ end }}"
+      data-close="{{ $back }}">
+      <span aria-hidden="true"></span>
+    </button>
+    {{ else }}
+    <a class="page-switch" href="{{ .Site.Home.RelPermalink }}" aria-label="{{ $back }}">
+      <span aria-hidden="true"></span>
+    </a>
+    {{ end }}
+  </div>
+  {{ if .IsHome }}
   <section class="cover" aria-label="{{ if $en }}Cover{{ else }}扉页{{ end }}" hidden>
-    <div class="coverbar wrap">
-      {{ with .Site.GetPage "/about" }}<a href="{{ .RelPermalink }}">{{ if $en }}About{{ else }}关于我{{ end }}</a>{{ else }}<span></span>{{ end }}
-      {{ range .Translations }}<a lang="{{ .Language.LanguageCode | default .Lang }}" href="{{ .RelPermalink }}">{{ .Language.LanguageName | default .Lang }}</a>{{ end }}
-    </div>
+    {{ if gt (len .Translations) 1 }}
+      <div class="coverbar wrap">
+        {{ range .Translations }}<a lang="{{ .Language.LanguageCode | default .Lang }}" href="{{ .RelPermalink }}">{{ .Language.LanguageName | default .Lang }}</a>{{ end }}
+      </div>
+    {{ end }}
     <button class="enter" type="button" aria-label="{{ if $en }}Enter {{ .Site.Title }}{{ else }}进入 {{ .Site.Title }} 阅读{{ end }}">
       <span class="mark"><span class="word">{{ .Site.Title }}</span><span class="origin">{{ partial "ball.html" . }}</span></span>
       {{ with .Site.Params.intro }}<span class="intro">{{ . }}</span>{{ end }}
@@ -48,7 +67,7 @@
             {{ end }}
           {{ end }}
         </nav>
-        {{ partial "language.html" . }}
+        {{ if not $bilingual }}{{ partial "language.html" . }}{{ end }}
       </div>
     </header>
     <main class="wrap" tabindex="-1">{{ block "main" . }}{{ end }}</main>

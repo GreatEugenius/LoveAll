@@ -18,5 +18,20 @@
       {{- with $other.GetPage (printf "/%s" $page.Section) }}{{ $destination = . }}{{ end -}}
     {{- end -}}
   {{- end -}}
-  <a class="lang" lang="{{ .Lang }}" hreflang="{{ .Lang }}" href="{{ $destination.RelPermalink }}{{ if $page.IsHome }}#read{{ end }}">{{ .Language.LanguageName | default .Lang }}</a>
+  {{- $name := .Language.LanguageName | default .Lang -}}
+  {{- $href := $destination.RelPermalink -}}
+  {{- if $page.IsHome }}{{ $href = printf "%s#read" $href }}{{ end -}}
+  {{- if and (eq (len $page.Site.Home.Translations) 1) (in (slice "zh-cn" "zh" "en") .Lang) (in (slice "zh-cn" "zh" "en") $page.Lang) -}}
+    <span class="languages">
+      {{- if eq .Lang "en" -}}
+        <span lang="zh" aria-current="true">中</span>
+        <a class="lang" lang="en" hreflang="en" href="{{ $href }}" aria-label="{{ $name }}">EN</a>
+      {{- else -}}
+        <a class="lang" lang="{{ .Lang }}" hreflang="{{ .Lang }}" href="{{ $href }}" aria-label="{{ $name }}">中</a>
+        <span lang="en" aria-current="true">EN</span>
+      {{- end -}}
+    </span>
+  {{- else -}}
+    <a class="lang" lang="{{ .Lang }}" hreflang="{{ .Lang }}" href="{{ $href }}">{{ $name }}</a>
+  {{- end -}}
 {{- end -}}
