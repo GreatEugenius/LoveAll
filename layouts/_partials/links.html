@@ -6,5 +6,5 @@
     {{ with .telegram }}<a href="https://t.me/{{ . }}" target="_blank" rel="noopener noreferrer">Telegram</a>{{ end }}
     {{ with .email }}<a href="mailto:{{ . }}">{{ if $en }}Email{{ else }}邮箱{{ end }}</a>{{ end }}
   {{ end }}
-  {{ with .Site.Home.OutputFormats.Get "rss" }}<a href="{{ .RelPermalink }}">RSS</a>{{ end }}
+  {{ with .Site.Home.OutputFormats.Get "rss" }}<a data-feed href="{{ .RelPermalink }}">RSS</a>{{ end }}
 </nav>

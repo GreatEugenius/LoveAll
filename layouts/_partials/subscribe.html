@@ -1,0 +1,46 @@
+{{- $en := eq .Lang "en" -}}
+<dialog id="subscribe" aria-labelledby="subscribe-title" aria-describedby="subscribe-hint">
+  <div class="dialog-head">
+    <h2 id="subscribe-title">{{ if $en }}Subscribe via RSS{{ else }}订阅 RSS{{ end }}</h2>
+    <form method="dialog"><button aria-label="{{ if $en }}Close{{ else }}关闭{{ end }}">×</button></form>
+  </div>
+  <p id="subscribe-hint">{{ if $en }}Paste this address into your RSS reader to follow new posts in English.{{ else }}复制下方地址，粘贴到 RSS 阅读器中，即可订阅中文文章。{{ end }}</p>
+  {{ $url := urls.Parse .Permalink }}
+  {{ $origin := printf "%s://%s" $url.Scheme $url.Host }}
+  <div class="feed-url" dir="ltr">{{ $origin }}<wbr>{{ strings.TrimPrefix $origin .Permalink }}</div>
+  <div class="feed-actions">
+    <button type="button" autofocus aria-live="polite"
+      data-success="{{ if $en }}Copied{{ else }}已复制{{ end }}"
+      data-manual="{{ if $en }}Selected — copy manually{{ else }}已选中，请手动复制{{ end }}">{{ if $en }}Copy address{{ else }}复制地址{{ end }}</button>
+    <a href="{{ .RelPermalink }}">{{ if $en }}View XML{{ else }}查看 XML{{ end }} →</a>
+  </div>
+</dialog>
+<script>
+(() => {
+  const dialog = document.getElementById('subscribe')
+  const link = document.querySelector('[data-feed]')
+  if (!link || !dialog.showModal) return
+  const field = dialog.querySelector('.feed-url')
+  const copy = dialog.querySelector('.feed-actions button')
+  const label = copy.textContent
+  link.setAttribute('aria-haspopup','dialog')
+  link.addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button) return
+    event.preventDefault()
+    copy.textContent = label
+    dialog.showModal()
+    document.body.classList.add('dialog-open')
+  })
+  function selectAddress() { window.getSelection().selectAllChildren(field) }
+  field.addEventListener('click', selectAddress)
+  copy.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(field.textContent)
+      copy.textContent = copy.dataset.success
+    } catch {
+      selectAddress()
+      copy.textContent = copy.dataset.manual
+    }
+  })
+})()
+</script>

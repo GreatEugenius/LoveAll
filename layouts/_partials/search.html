@@ -5,7 +5,7 @@
   data-index="{{ .index }}" data-module="{{ $module.RelPermalink }}"
   data-recent="{{ if $en }}Recent posts{{ else }}近期文章{{ end }}"
   data-empty="{{ if $en }}No results. Try another keyword.{{ else }}没有找到结果，试试其他关键词。{{ end }}">
-  <div class="search-box">
+  <div class="dialog-head">
     <input type="search" aria-label="{{ $label }}" autofocus autocomplete="off" maxlength="128"
       placeholder="{{ if $en }}Search titles, text and tags{{ else }}搜索标题、正文和标签{{ end }}">
     <form method="dialog"><button aria-label="{{ if $en }}Close search{{ else }}关闭搜索{{ end }}">×</button></form>
@@ -26,8 +26,8 @@
   function open() {
     if (dialog.open) return
     dialog.showModal()
+    document.body.classList.add('dialog-open')
     field.select()
-    document.body.classList.add('searching')
     if (ready) return
     error.hidden = true
     const status = dialog.querySelector('[role=status]')
@@ -46,14 +46,8 @@
   }
   toggle.hidden = false
   toggle.addEventListener('click', open)
-  dialog.addEventListener('close', () => document.body.classList.remove('searching'))
-  dialog.addEventListener('click', event => {
-    if (event.target !== dialog) return
-    const r = dialog.getBoundingClientRect()
-    if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) dialog.close()
-  })
   document.addEventListener('keydown', event => {
-    if (dialog.open || event.defaultPrevented || event.isComposing || event.altKey || event.shiftKey) return
+    if (document.body.classList.contains('dialog-open') || event.defaultPrevented || event.isComposing || event.altKey || event.shiftKey) return
     if (event.target.isContentEditable || event.target.matches('input,textarea,select')) return
     if ((event.ctrlKey || event.metaKey) ? event.key.toLowerCase() === 'k' : event.key === '/') {
       event.preventDefault()

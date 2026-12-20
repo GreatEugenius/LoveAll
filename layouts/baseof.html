@@ -21,6 +21,7 @@
 {{ $en := eq .Lang "en" }}
 {{ $bilingual := eq (len .Site.Home.Translations) 1 }}
 {{ $back := cond $en "Return to cover" "返回扉页" }}
+{{ $feed := .Site.Home.OutputFormats.Get "RSS" }}
 {{ $search := .Site.Home.OutputFormats.Get "JSON" }}
 <body>
   {{ if .IsHome }}
@@ -29,7 +30,7 @@
   <div class="switchbar wrap">
     {{ if $search }}
     <button type="button" class="search-toggle" hidden aria-label="{{ if $en }}Search{{ else }}搜索{{ end }}" aria-haspopup="dialog" aria-controls="search">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+      <svg viewBox="0 0 24 24" stroke-width="1.65" aria-hidden="true"><circle cx="10.2" cy="10.2" r="7.25"/><path d="M15.45 15.45 21 21"/></svg>
     </button>
     {{ end }}
     {{ if $bilingual }}{{ partial "language.html" . }}{{ end }}
@@ -37,11 +38,11 @@
     <button type="button" class="page-switch" hidden aria-controls="read"
       data-open="{{ if $en }}Show reading page{{ else }}展开阅读页{{ end }}"
       data-close="{{ $back }}">
-      <span aria-hidden="true"></span>
+      <span aria-hidden="true"><svg viewBox="0 0 24 24" stroke-width="1.5"><circle cx="12" cy="12" r="9.35"/></svg></span>
     </button>
     {{ else }}
     <a class="page-switch" href="{{ .Site.Home.RelPermalink }}" aria-label="{{ $back }}">
-      <span aria-hidden="true"></span>
+      <span aria-hidden="true"><svg viewBox="0 0 24 24" stroke-width="1.5"><circle cx="12" cy="12" r="9.35"/></svg></span>
     </a>
     {{ end }}
   </div>
@@ -95,6 +96,19 @@
     </footer>
   </div>
   {{ if $search }}{{ partial "search.html" (dict "Lang" .Lang "index" $search.RelPermalink "posts" (.Site.GetPage "/posts")) }}{{ end }}
+  {{ if $feed }}{{ partial "subscribe.html" (dict "Lang" .Lang "Permalink" $feed.Permalink "RelPermalink" $feed.RelPermalink) }}{{ end }}
+  {{ if or $search $feed }}
+  <script>
+  for (const dialog of document.querySelectorAll('#search, #subscribe')) {
+    dialog.addEventListener('close', () => document.body.classList.remove('dialog-open'))
+    dialog.addEventListener('click', event => {
+      if (event.target !== dialog) return
+      const r = dialog.getBoundingClientRect()
+      if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) dialog.close()
+    })
+  }
+  </script>
+  {{ end }}
   {{ if .IsHome }}<script>{{ readFile "static/entry.js" | safeJS }}</script>{{ end }}
 </body>
 </html>

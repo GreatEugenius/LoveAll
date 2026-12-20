@@ -14,7 +14,7 @@ cd LoveAll/exampleSite
 hugo server --themesDir ../.. --renderToMemory
 ```
 
-打开 [扉页](http://localhost:1313/) 或 [直接阅读](http://localhost:1313/#read)。右上角的 ⓘ 可以进入阅读页，点击 × 回到扉页。也可以在首页顶部再次向上滚动、用手指向下拉或按 ↑ / Page Up 返回。中英双语站点用小圆点标记当前语言，切换语言时会保留扉页或阅读页状态。左上角站名始终回到文章首页。
+打开 [扉页](http://localhost:1313/) 或 [直接阅读](http://localhost:1313/#read)。右上角的 ⓘ 可以进入阅读页，点击 × 回到扉页。也可以在首页顶部再次向上滚动、用手指向下拉或按 ↑ / Page Up 返回。中英双语站点点击地球图标切换语言，保留扉页或阅读页状态。悬停或用键盘聚焦时，地球会显示目标语言的字标。左上角站名始终回到文章首页。
 
 ## 安装到已有站点
 
@@ -70,7 +70,7 @@ featured = true
 - 多语言站点默认按站点主语言的文章排序。可用 `[params]` 下的 `featuredLanguage = "zh-cn"` 指定中文为选读来源。只在 [中文稿](exampleSite/content/posts/the-toss.zh-cn.md) 设置 `featured = true` 即可。[英文稿](exampleSite/content/posts/the-toss.en.md) 通过 Hugo 翻译关系匹配，使用自己的标题和摘要，共用原稿插图。译文缺失或仍是草稿时继续寻找下一篇可用译文。
 - 标签或分类使用相同标识时自动配对。可在 `[languages.zh-cn.params.termNames]` 下设置显示名，如 `tennis = "网球"`。如果两种语言的标识各不相同，可在 `[languages.zh-cn.params.termTranslations]` 中设置 `"网球" = "tennis"`，在对应英文配置里设置反向映射。
 
-## 搜索与评论
+## 搜索、RSS 与评论
 
 在站点的 `hugo.toml` 中为首页添加 JSON 输出。如果已有 `[outputs]`，在原来的 `home` 列表中追加 `"JSON"` 即可。
 
@@ -80,6 +80,8 @@ featured = true
 ```
 
 Hugo 为每种语言生成独立索引。点击右上角的放大镜，或按 `/`、`⌘ K`、`Ctrl K`，即可查找标题、摘要、正文、标签和分类。首次打开时才加载索引和随主题分发的 [Fuse.js 7.1.0](static/licenses/fuse-js.txt)。在文章头部设 `hiddenFromSearch = true` 可以将它排除在索引之外。
+
+首页启用 RSS 输出后，点击页脚或关于页的 RSS 可复制当前语言的订阅地址，也可直接查看 XML。阅读器仍使用原订阅链接。
 
 要接入评论，请在 [Giscus](https://giscus.app/zh-CN) 选择启用了 Discussions 的公开仓库和分类，从生成的脚本中复制以下四个值到站点配置。留空或省略此配置时不会加载评论服务。
 

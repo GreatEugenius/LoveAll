@@ -22,15 +22,20 @@
   {{- $href := $destination.RelPermalink -}}
   {{- if $page.IsHome }}{{ $href = printf "%s#read" $href }}{{ end -}}
   {{- if and (eq (len $page.Site.Home.Translations) 1) (in (slice "zh-cn" "zh" "en") .Lang) (in (slice "zh-cn" "zh" "en") $page.Lang) -}}
-    <span class="languages">
-      {{- if eq .Lang "en" -}}
-        <span lang="zh" aria-current="true">中</span>
-        <a class="lang" lang="en" hreflang="en" href="{{ $href }}" aria-label="{{ $name }}">EN</a>
-      {{- else -}}
-        <a class="lang" lang="{{ .Lang }}" hreflang="{{ .Lang }}" href="{{ $href }}" aria-label="{{ $name }}">中</a>
-        <span lang="en" aria-current="true">EN</span>
-      {{- end -}}
-    </span>
+    <a class="lang" lang="{{ .Lang }}" hreflang="{{ .Lang }}" href="{{ $href }}" aria-label="{{ $name }}">
+      <svg viewBox="0 0 24 24" stroke-width="1.4" aria-hidden="true">
+        <circle cx="12" cy="12" r="9.35"/><ellipse cx="12" cy="12" rx="4.1" ry="9.35"/><path d="M2.7 12h18.6"/>
+      </svg>
+      {{ if eq .Lang "en" }}
+      <svg viewBox="0 0 24 24" stroke-width="1.65" aria-hidden="true">
+        <path d="M9 5.6H2.4v12.8H9M2.4 12h5.9M13.25 18.4V5.6l8.35 12.8V5.6"/>
+      </svg>
+      {{ else }}
+      <svg viewBox="0 0 24 24" stroke-width="1.6" aria-hidden="true">
+        <path d="M4.35 6.8h15.3v9.4H4.35zM12 3v18"/>
+      </svg>
+      {{ end }}
+    </a>
   {{- else -}}
     <a class="lang" lang="{{ .Lang }}" hreflang="{{ .Lang }}" href="{{ $href }}">{{ $name }}</a>
   {{- end -}}

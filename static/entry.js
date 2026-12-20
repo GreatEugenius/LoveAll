@@ -250,7 +250,7 @@
 
   // A gesture that began in the article list must stop at the top first.
   function atReadingTop() {
-    return location.hash === '#read' && scrollY <= 0 && !body.classList.contains('searching') &&
+    return location.hash === '#read' && scrollY <= 0 && !body.classList.contains('dialog-open') &&
       !body.classList.contains('revealing') &&
       !slide && (!book.inert || body.classList.contains('entering'))
   }
@@ -330,7 +330,7 @@
     armed = false
   }, {passive:true})
   window.addEventListener('wheel', event => {
-    if (body.classList.contains('searching') || (!event.deltaX && !event.deltaY)) return
+    if (body.classList.contains('dialog-open') || (!event.deltaX && !event.deltaY)) return
     const up = event.deltaY < 0 && Math.abs(event.deltaY) >= Math.abs(event.deltaX)
     if (!up || event.ctrlKey || event.metaKey || event.shiftKey || event.defaultPrevented) {
       armed = false
