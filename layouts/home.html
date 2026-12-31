@@ -2,7 +2,7 @@
 {{ $posts := where .Site.RegularPages "Section" "posts" }}
 {{ $articles := partial "articles.html" (where $posts "Draft" false) }}
 {{ $recent := (where $articles "Params.hiddenfromhomepage" "ne" true).ByDate.Reverse }}
-{{ $picks := partial "featured.html" (dict "Site" .Site "articles" $recent) }}
+{{ $picks := partial "featured.html" (dict "Site" .Site) }}
 {{ $context := dict "site" .Site "recent" $recent }}
 {{/* Always render the latest for readers without JavaScript. */}}
 {{ partial "home-content.html" (merge $context (dict "pick" (index $picks 0))) }}

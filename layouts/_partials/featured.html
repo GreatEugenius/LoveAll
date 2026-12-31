@@ -1,8 +1,17 @@
-{{- /* Use local publication order, but share illustration settings with the original. */ -}}
+{{- /* Build the same ordered pool in every language, then render the local page. */ -}}
 {{- $lang := .Site.Params.featuredLanguage | default .Site.Sites.Default.Language.Lang -}}
+{{- $source := index (where .Site.Sites "Language.Lang" $lang) 0 | default .Site.Sites.Default -}}
+{{- $posts := where $source.RegularPages "Section" "posts" -}}
 {{- $picks := slice -}}
-{{- range first 3 .articles -}}
-  {{- $original := index (where .AllTranslations "Lang" $lang) 0 | default . -}}
-  {{- $picks = $picks | append (dict "page" . "original" $original) -}}
+{{- range $posts.ByDate.Reverse -}}
+  {{- $original := . -}}
+  {{- $published := where .AllTranslations "Draft" false -}}
+  {{- $visible := partial "articles.html" (where $published "Params.hiddenfromhomepage" "ne" true) -}}
+  {{- if eq (len $visible) (len $.Site.Sites) -}}
+    {{- with index (where $visible "Lang" $.Site.Language.Lang) 0 -}}
+      {{- $picks = $picks | append (dict "page" . "original" $original) -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if eq (len $picks) 3 }}{{ break }}{{ end -}}
 {{- end -}}
 {{- return $picks -}}

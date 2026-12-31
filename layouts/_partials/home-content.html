@@ -2,7 +2,7 @@
 {{ $recent := .recent }}
 {{ with .pick }}
   {{ with .page }}
-  <a class="lead" href="{{ .RelPermalink }}">
+  <a class="lead" data-original="{{ $.pick.original.RelPermalink }}" href="{{ .RelPermalink }}">
     <div class="leadcopy">
       <small>{{ if $en }}Selected essay{{ else }}本期选读{{ end }}</small>
       <h1>{{ .Title | replaceRE "\x22([^\x22]+)\x22" "“$1”" }}</h1>

@@ -9,8 +9,8 @@
     const alternatives = Array.from(main.querySelectorAll('template.alternate-lead'))
     if (!alternatives.length) return
     const choices = [main, ...alternatives.map(template => template.content)]
-    const urls = choices.map(choice => choice.querySelector('.lead').getAttribute('href'))
-    const key = 'loveall:featured:' + document.documentElement.lang
+    const urls = choices.map(choice => choice.querySelector('.lead').getAttribute('data-original'))
+    const key = 'loveall:featured:shared'
     const now = Date.now()
     let cached
     try {
@@ -21,7 +21,7 @@
       index = Math.floor(Math.random() * choices.length)
       try {
         localStorage.setItem(key, JSON.stringify({url:urls[index], expires:now + 86400000}))
-      } catch { /* The selection still works for this page view. */ }
+      } catch { index = 0 /* Match the other language even when storage is blocked. */ }
     }
     if (index) main.replaceChildren(choices[index])
     else alternatives.forEach(template => template.remove())
