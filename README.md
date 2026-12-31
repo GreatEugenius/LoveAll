@@ -2,7 +2,7 @@
 
 A minimalist Hugo theme for essays in English and Chinese. A tennis ball travels from the cover to the featured story.
 
-LoveAll 是一款中英文写作主题。点一下扉页，网球会落到本期选读的球场上。页面自动适配系统深浅色和减少动态效果偏好。文章用 Markdown 编写，无需 Node.js 或前端构建步骤。
+LoveAll 是一款中英文写作主题。点一下扉页，小球会飞入本期选读的插画。页面自动适配系统深浅色和减少动态效果偏好。文章用 Markdown 编写，无需 Node.js 或前端构建步骤。
 
 ## 运行示例
 
@@ -64,10 +64,11 @@ featured = true
 早上七点，第一颗球落在发球线上。
 ```
 
-- 首页优先展示日期最新的已发布选读。没有标记时选用最新的可见文章，自动跳过 `weeknotes` 分类。设置 `hiddenFromHomePage = true` 可隐藏近期文章中的条目，显式选读仍然生效。
-- 近期文章最多展示五篇，自动排除选读。摘要优先用 `description`，留空时取正文首段或纯文本。
-- 默认插图是网球场。将自定义图片放到站点的 `assets/images/`，在文章头部设置 `illustration = "images/cover.svg"`。图片缺失时恢复默认球场。
-- 多语言站点默认按站点主语言的文章排序。可用 `[params]` 下的 `featuredLanguage = "zh-cn"` 指定中文为选读来源。只在 [中文稿](exampleSite/content/posts/the-toss.zh-cn.md) 设置 `featured = true` 即可。[英文稿](exampleSite/content/posts/the-toss.en.md) 通过 Hugo 翻译关系匹配，使用自己的标题和摘要，共用原稿插图。译文缺失或仍是草稿时继续寻找下一篇可用译文。
+- 每种语言默认展示最新可见文章，跳过周记和隐藏文章。显式推荐可包含周记和隐藏文章。推荐按原稿的 `date` 从新到旧选取，有效期为 30 天，可在 `[params]` 下设置 `featuredDays`。没有重新构建时，浏览器在下次加载首页时检查是否到期。禁用 JavaScript 时以构建结果为准。
+- 推荐标记由主语言控制，可通过 `featuredLanguage` 改为指定语言。缺少已发布译文时继续检查下一篇有效推荐，最后回到当前语言的最新文章。
+- 近期文章最多五篇，自动排除选读。摘要优先用 `description`，留空时取正文首段或纯文本。
+- 原稿的 `illustration` 指向 `assets/` 中的自定义图片，优先级最高。未指定或图片缺失时可在原稿用 `scene = "book"` 选择动画。默认根据网球标签、阅读标签或阅读摘录标题、技术分类、投资标签依次匹配 `tennis`、`book`、`code`、`market`，其他文章使用 `plane`。
+- 新增插画时，在 `layouts/_partials/scenes/` 下添加 SVG 内容，在 `scene.html` 注册 246 × 162 画布中的落点。沿用 `.trace` 和 `pathLength="1"` 就能逐笔绘制，虚线使用 `.trail`。特有动作在 `static/entry.js` 的 `motions` 表中定义选择器、关键帧、时长和可选错峰间隔，时间单位为毫秒。进入、悬停、键盘聚焦、取消和减少动态效果共用同一套逻辑。
 - 标签或分类使用相同标识时自动配对。可在 `[languages.zh-cn.params.termNames]` 下设置显示名，如 `tennis = "网球"`。如果两种语言的标识各不相同，可在 `[languages.zh-cn.params.termTranslations]` 中设置 `"网球" = "tennis"`，在对应英文配置里设置反向映射。
 
 ## 搜索、RSS 与评论

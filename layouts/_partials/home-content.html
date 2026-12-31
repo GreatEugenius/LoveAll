@@ -1,0 +1,22 @@
+{{ $en := eq .site.Language.Lang "en" }}
+{{ $articles := where .site.RegularPages "Section" "posts" }}
+{{ $recent := where $articles "Params.hiddenfromhomepage" "ne" true }}
+{{ with .pick }}
+  {{ with .page }}
+  <a class="lead" href="{{ .RelPermalink }}">
+    <div class="leadcopy">
+      <small>{{ if $en }}Selected essay{{ else }}本期选读{{ end }}</small>
+      <h1>{{ .Title | replaceRE "\x22([^\x22]+)\x22" "“$1”" }}</h1>
+      {{ with partial "lead-summary.html" . }}<p>{{ . }}</p>{{ end }}
+    </div>
+    {{ partial "scene.html" $.pick.original }}
+  </a>
+  {{ $recent = $recent | complement (slice .) }}
+  {{ end }}
+{{ end }}
+<div class="strip">
+  <h2>{{ if $en }}Recent essays{{ else }}近期文章{{ end }}</h2>
+  {{ with .site.GetPage "/categories/weeknotes" }}<a href="{{ .RelPermalink }}">{{ if $en }}Weeknotes{{ else }}周记{{ end }} ↗</a>{{ end }}
+</div>
+{{ partial "rows.html" (first 5 $recent.ByDate.Reverse) }}
+{{ with .site.GetPage "/posts" }}<a class="all" href="{{ .RelPermalink }}">{{ if $en }}All posts{{ else }}全部文章{{ end }} →</a>{{ end }}

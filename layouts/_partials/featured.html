@@ -1,23 +1,28 @@
-{{- /* Rank originals in the configured language, then resolve the requested language via Hugo. */ -}}
-{{- $lang := .Lang -}}
+{{- /* Rank pins by source date. Each language has its own chronological fallback. */ -}}
 {{- $source := .Site.Sites.Default -}}
 {{- with .Site.Params.featuredLanguage -}}
   {{- with index (where $.AllTranslations "Lang" .) 0 }}{{ $source = .Site }}{{ end -}}
 {{- end -}}
+{{- $latest := false -}}
+{{- range (where .Site.RegularPages "Section" "posts").ByDate.Reverse -}}
+  {{- if or .Draft .Params.hiddenfromhomepage (in (.Params.categories | default slice) "weeknotes") }}{{ continue }}{{ end -}}
+  {{- $original := index (where .AllTranslations "Lang" $source.Language.Lang) 0 | default . -}}
+  {{- $latest = dict "page" . "original" $original -}}
+  {{- break -}}
+{{- end -}}
+{{- $pick := $latest -}}
+{{- $days := int (.Site.Params.featuredDays | default 30) -}}
 {{- $posts := where $source.RegularPages "Section" "posts" -}}
-{{- $posts = (where $posts "Draft" false).ByDate.Reverse -}}
-{{- $marked := where $posts "Params.featured" true -}}
-{{- $regular := where $posts "Params.hiddenfromhomepage" "ne" true -}}
-{{- $pick := false -}}
-{{- range union $marked $regular -}}
-  {{- $isWeekly := in (.Params.categories | default slice) "weeknotes" -}}
-  {{- if and $isWeekly (not .Params.featured) }}{{ continue }}{{ end -}}
+{{- range (where $posts "Params.featured" true).ByDate.Reverse -}}
+  {{- if or .Draft (.Date.After now) }}{{ continue }}{{ end -}}
+  {{- $until := .Date.AddDate 0 0 $days -}}
+  {{- if not ($until.After now) }}{{ break }}{{ end -}}
   {{- $original := . -}}
-  {{- with index (where .AllTranslations "Lang" $lang) 0 -}}
+  {{- with index (where .AllTranslations "Lang" $.Lang) 0 -}}
     {{- if not .Draft -}}
-      {{- $pick = dict "page" . "illustration" $original.Params.illustration -}}
+      {{- $pick = dict "page" . "original" $original "until" $until.Unix -}}
       {{- break -}}
     {{- end -}}
   {{- end -}}
 {{- end -}}
-{{- return $pick -}}
+{{- return dict "pick" $pick "latest" $latest -}}

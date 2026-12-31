@@ -77,18 +77,18 @@ html:has(.cover),body:has(.cover){overscroll-behavior-y:none}
 .entering .cover{pointer-events:none}
 .flight:not([hidden])~.book .landing,.entering .mark .tennis,.returning:has(.flight:not([hidden])) .mark .tennis{visibility:hidden}
 .entering{overflow:hidden}
+.entering .flight:not([hidden])~.book .scene :is(.vapor,.route,.trace,.columns){visibility:hidden}
 @media(prefers-reduced-motion:no-preference){
   .at-cover .cover[hidden] .origin{visibility:hidden}
   .entering.returning .book *{animation-play-state:paused}
   .revealing:not(.returning) .mark{transform:scale(.9)}
   .entering :is(.coverbar,.intro){animation:away .32s both}
   .entering .mark{animation:recede .8s cubic-bezier(.3,0,.17,1) both}
-  .entering :is(.mast,.leadcopy>*,.row,.strip,.all,footer,.court>g,.trail,.illustration){
+  .entering :is(.mast,.leadcopy>*,.row,.strip,.all,footer,.scene>.art,.illustration){
     animation:rise .68s cubic-bezier(.19,.73,.22,1) both;animation-delay:var(--delay,.46s)
   }
   .entering .mast{--delay:.31s}
-  .entering :is(.court>g,.illustration){--delay:.16s}
-  .entering .trail{--delay:.78s}
+  .entering :is(.scene>.art,.illustration){--delay:.16s}
   .entering .leadcopy h1{--delay:.55s}
   .entering .leadcopy p{--delay:.65s}
   .entering .strip{--delay:.72s}
@@ -127,7 +127,13 @@ main.wrap{flex:1 0 auto;margin-block:0}
 .leadcopy small{display:block;color:var(--clay);letter-spacing:.09em}
 .leadcopy h1{font:clamp(29px,5vw,44px)/1.12 var(--serif);letter-spacing:-.04em;margin:16px 0 10px}
 .leadcopy p{font:17px/1.75 var(--serif);color:var(--sub)}
-.court{width:100%;overflow:visible}
+.scene{display:block;width:100%;aspect-ratio:246/162;overflow:visible}
+.scene .ribbon{transform-origin:70px 111px}
+.scene .cursor{transform-origin:86px 96px}
+.scene .leaf{transform-origin:123px 92px}
+.scene .glide{transform-origin:204px 38px}
+.scene .columns rect{transform-origin:0 128px}
+
 .illustration{display:block;width:100%;aspect-ratio:246/162;object-fit:contain}
 .strip,.row,footer.wrap{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .strip,.row{border-bottom:1px solid var(--rule)}
@@ -204,7 +210,7 @@ article{padding-top:44px}
   .mark{font-size:14.2vw;padding-inline-start:.33em}
   .intro{font-size:14px}
   .lead{grid-template-columns:100%;gap:24px;padding:40px 0 48px}
-  .court,.illustration{grid-row:1;width:66%;max-width:245px;justify-self:center}
+  .scene,.illustration{grid-row:1;width:66%;max-width:245px;justify-self:center}
   .leadcopy h1{margin:10px 0;font-size:clamp(28px,8vw,36px)}
   .leadcopy p{font-size:16px}
   .row{font-size:18px}

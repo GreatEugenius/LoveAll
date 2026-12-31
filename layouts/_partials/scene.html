@@ -1,0 +1,30 @@
+{{- $image := false -}}
+{{- with .Params.illustration -}}
+  {{- with resources.Get . -}}
+    {{- if eq .ResourceType "image" }}{{ $image = . }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+{{- if $image -}}
+  <img class="illustration" alt="" src="{{ $image.RelPermalink }}">
+{{- else -}}
+  {{- $name := .Params.scene | default "plane" -}}
+  {{- $topics := union (.Params.tags | default slice) (.Params.categories | default slice) -}}
+  {{- if not .Params.scene -}}
+    {{- if intersect $topics (slice "网球" "Tennis" "tennis") }}{{ $name = "tennis" }}
+    {{- else if or (intersect $topics (slice "阅读" "读书" "books" "reading")) (findRE "阅读摘录|(?i:some things make sense)" .Title) }}{{ $name = "book" }}
+    {{- else if intersect $topics (slice "comp" "trick" "技术" "coding") }}{{ $name = "code" }}
+    {{- else if intersect $topics (slice "投资" "金融" "investing" "finance") }}{{ $name = "market" }}
+    {{- end -}}
+  {{- end -}}
+  {{- /* Coordinates in viewBox units. Only tennis has an intermediate bounce. */ -}}
+  {{- $targets := dict "book" "70 111" "plane" "13 124" "market" "40 95" "code" "86 96" "tennis" "121 24" -}}
+  {{- if not (isset $targets $name) }}{{ $name = "plane" }}{{ end -}}
+  <svg viewBox="0 0 246 162" class="scene scene-{{ $name }}" aria-hidden="true"
+       data-target="{{ index $targets $name }}" {{ if eq $name "tennis" }}data-bounce="67 119 91.5 42.5"{{ end }}
+       fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round">
+    <g class="art">{{ partial (printf "scenes/%s.html" $name) . }}</g>
+    {{ if eq $name "tennis" }}
+      <g class="landing" stroke="none" transform="translate(121 24) scale(.49) rotate(-32) translate(-12 -12)">{{ partial "ball-shape.html" . }}</g>
+    {{ end }}
+  </svg>
+{{- end -}}

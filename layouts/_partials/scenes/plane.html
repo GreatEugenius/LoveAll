@@ -1,0 +1,18 @@
+<g stroke="var(--sub)" stroke-width=".85">
+  <path d="M26 54H77M41 47H63M175 122H222M193 115H211"/>
+  <path d="M84 25v10m-5-5h10m92 59v8m-4-4h8"/>
+</g>
+<defs>
+  <path class="guide" id="plane-track" d="M13 124C59 152 104 99 75 95S57 158 121 103"/>
+  <mask id="plane-reveal">
+    <use class="route" href="#plane-track" stroke="white" stroke-width="4"/>
+  </mask>
+</defs>
+<use class="vapor" href="#plane-track" mask="url(#plane-reveal)" stroke="var(--clay)" stroke-dasharray="2 4"/>
+<g class="glide" fill="var(--page)">
+  <path d="M57 77L204 38L147 127L116 99L99 111L94 86Z"/>
+  <path d="M94 86L204 38L108 92L99 111" fill="var(--rule)"/>
+  <path d="M108 92L116 99M99 111L111 95"/>
+  <path class="trace" pathLength="1" stroke="var(--clay)" d="M64 77L181 46"/>
+</g>
+<circle class="landing rider" cx="121" cy="103" r="4" opacity="0" fill="var(--clay)" stroke="none"/>

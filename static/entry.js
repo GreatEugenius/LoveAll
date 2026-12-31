@@ -4,7 +4,14 @@
   const button = cover.querySelector('.enter')
   const book = document.querySelector('.book')
   const ball = document.querySelector('.flight')
-  const court = document.querySelector('.court')
+  // Static hosting: replace both the lead and the deduplicated list on visits after expiry.
+  const fallback = book.querySelector('#after-pin')
+  if (fallback && Date.now() >= Number(fallback.dataset.until)*1000) {
+    book.querySelector('main').replaceChildren(fallback.content)
+  }
+  const scene = book.querySelector('.scene')
+  const target = scene?.dataset.target.split(' ').map(Number)
+  const bounce = scene?.dataset.bounce?.split(' ').map(Number)
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const toggle = document.querySelector('.page-switch')
   const language = document.querySelector('.switchbar .lang')
@@ -21,6 +28,68 @@
   const origin = mark.querySelector('.origin')
   const dot = origin.querySelector('.tennis')
   const canAnimate = typeof book.animate === 'function'
+  // Small, finite motions. The SVG remains a complete illustration without animation.
+  const motions = [
+    ['.trace', {strokeDasharray:['0 1','1 1']}, 950],
+    ['.trail', {strokeDashoffset:[30,0]}, 1150],
+    ['.leaf', [
+      {transform:'scaleX(1)'},
+      {transform:'scaleX(.12) skewY(-17deg)', offset:.32},
+      {transform:'scaleX(-1)', opacity:1, offset:.68},
+      {transform:'scaleX(-1)', opacity:0, offset:.78},
+      {transform:'scaleX(1)', opacity:0, offset:.79},
+      {transform:'scaleX(1)', opacity:1}
+    ], 1500],
+    ['.glide', {transform:['rotate(0deg)','rotate(6deg)','rotate(0deg)']}, 1400],
+    ['.columns rect', {transform:['scaleY(0)','scaleY(1)']}, 520, 75],
+    ['.ribbon', [
+      {transform:'scale(.85,.22)', offset:0},
+      {transform:'scale(.94,1.09)', offset:.7},
+      {transform:'scale(1)', offset:1}
+    ], 430],
+    ['.cursor', {transform:['scale(3,.55)','scale(1)','scale(1)','scale(1)','scale(1)','scale(1)'],
+                 opacity:[1,1,.05,1,.05,1]}, 1400]
+  ]
+  let playing = []
+  function stopScene() {
+    playing.forEach(a => a.cancel())
+    playing = []
+  }
+  // Sample the actual SVG so a redrawn chart or flight path needs no JS changes.
+  const route = scene?.querySelector('.route')
+  const rider = scene?.querySelector('.rider')
+  function followRoute() {
+    const guide = scene.querySelector('.guide') || route
+    const length = guide.getTotalLength()
+    const end = guide.getPointAtLength(length)
+    const fade = rider.getAttribute('opacity') === '0'
+    const frames = Array.from({length:121}, (_, i) => {
+      const t = i/120
+      const point = guide.getPointAtLength(t*length)
+      return {
+        transform:'translate('+(point.x-end.x)+'px,'+(point.y-end.y)+'px)',
+        opacity:fade ? Math.min(1,(1-t)*5) : 1
+      }
+    })
+    const timing = {duration:1150, easing:'cubic-bezier(.32,0,.35,1)'}
+    playing.push(rider.animate(frames,timing))
+    playing.push(route.animate({strokeDasharray:['0 '+length,length+' 0']},timing))
+  }
+  function playScene() {
+    if (!scene || reduced.matches || !canAnimate || book.inert || slide) return
+    if (playing.some(a => a.playState === 'running')) return
+    stopScene()
+    if (route && rider) followRoute()
+    for (const [selector, frames, duration, stagger = 0] of motions) {
+      scene.querySelectorAll(selector).forEach((el,i) => {
+        playing.push(el.animate(frames, {duration, delay:i*stagger, fill:'backwards', easing:'ease-in-out'}))
+      })
+    }
+  }
+  const lead = scene?.closest('.lead')
+  lead?.addEventListener('pointerenter', playScene)
+  lead?.addEventListener('focus', playScene)
+
   let rally, hoverTimer
   // Keep connected scripts intact. The original text remains the accessible title.
   const letters = []
@@ -154,11 +223,13 @@
 
   function showPage() {
     resetSlide()
+    stopScene()
     stopRally()
     const reading = location.hash === '#read'
     setReading(reading)
     if (reading) {
       finish()
+      playScene()
     } else {
       clearTimeout(finishTimer)
       hideFlight()
@@ -183,32 +254,35 @@
   function enter() {
     if (!body.classList.contains('at-cover')) return
     const animated = canAnimate && !reduced.matches
-    const moving = animated && court && rally ? ballPosition() : null
+    const moving = animated && scene && rally ? ballPosition() : null
     stopRally()
     zoom?.cancel()
-    restingDot = animated && court ? ballPosition() : null
+    restingDot = animated && scene ? ballPosition() : null
     const start = moving || restingDot
     history.replaceState(history.state, '', '#read')
     setReading(true)
     if (!animated) return finish()
 
-    const area = court?.getBoundingClientRect()
+    const area = scene?.getBoundingClientRect()
     body.classList.replace('at-cover','entering')
     cover.inert = true
     finishTimer = setTimeout(finish, 1645)
     if (!area) return
 
     const k = area.width / 246
-    const dx = area.left + 67*k - start.x
-    const dy = area.top + 119*k - start.y
-    const lift = Math.min(165, innerHeight*.19)
+    const [tx,ty] = target
+    const [bx,by,cx,cy] = bounce || target
+    const dx = area.left + bx*k - start.x
+    const dy = area.top + by*k - start.y
+    const lift = Math.min(165, innerHeight*.19, Math.max(0, Math.min(start.y, start.y+dy)-18))
     fly(1220, t => {
-      const u = Math.min(1,t/.66)
-      const v = Math.max(0,(t-.66)/.34)
-      // Contact at (67,119), then follow the dotted arc to (121,24).
+      const u = bounce ? Math.min(1,t/.66) : t
+      const v = bounce ? Math.max(0,(t-.66)/.34) : 0
+      // Optional quadratic rebound from contact via control point to the resting dot.
+      const offset = (b,c,end) => v ? k*v*(2*(1-v)*(c-b)+v*(end-b)) : 0
       return {
-        x:start.x + dx*u + (49*v + 5*v*v)*k,
-        y:start.y + dy*u - 4*lift*u*(1-u) + (-153*v + 58*v*v)*k,
+        x:start.x + dx*u + offset(bx,cx,tx),
+        y:start.y + dy*u - 4*lift*u*(1-u) + offset(by,cy,ty),
         size:start.size + (24*.49*k - start.size)*u,
         spin:start.spin + (688-start.spin)*t
       }
@@ -216,15 +290,19 @@
     flight.onfinish = () => {
       hideFlight()
       book.inert = false
+      playScene()
     }
   }
 
   function returnBall(ms, end = ballPosition()) {
-    const area = court.getBoundingClientRect()
+    const area = scene.getBoundingClientRect()
     const k = area.width/246
-    let x = area.left+121*k, y = area.top+24*k, size = 24*.49*k, spin = -32
+    const pos = rider?.getBoundingClientRect()
+    let x = pos ? pos.left+pos.width/2 : area.left+target[0]*k
+    let y = pos ? pos.top+pos.height/2 : area.top+target[1]*k
+    let size = 24*.49*k, spin = -32
     if (flight) {
-      // Interrupt without teleporting to the court or losing the seam angle.
+      // Interrupt without teleporting to the scene or losing the seam angle.
       const rect = ball.getBoundingClientRect()
       const m = new DOMMatrixReadOnly(getComputedStyle(ball).transform)
       x = rect.left+rect.width/2
@@ -300,7 +378,7 @@
         {opacity:1,transform:'translateY('+start+'px)'},
         {opacity:0,transform:'translateY(18vh)'}
       ],{duration:400,fill:'forwards',easing:'ease-out'})
-      if (court) returnBall(560, restingDot)
+      if (scene) returnBall(560, restingDot)
     } else {
       reveal()
       const end = open ? innerHeight : 0
@@ -310,7 +388,7 @@
       ],{duration:ms,fill:'forwards',easing:open ? 'cubic-bezier(.29,.13,.42,1)' : 'ease-out'})
       if (open) {
         body.classList.add('returning')
-        if (court) returnBall(ms+230)
+        if (scene) returnBall(ms+230)
         zoom = mark.animate([{transform:'scale(.9)'},{transform:'scale(1)'}],
           {duration:ms+230,fill:'backwards',easing:'cubic-bezier(.34,0,.16,1)'})
       }
@@ -421,6 +499,7 @@
     if (event.persisted) showPage()
   })
   function stopMotion() {
+    stopScene()
     resetNudge()
     stopRally()
     zoom?.cancel()

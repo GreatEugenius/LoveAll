@@ -1,0 +1,9 @@
+<path d="M23 128H222M34 137V28M30 53H38M30 78H38M30 103H38"/>
+<g class="columns" fill="var(--rule)" stroke-width=".9">
+  {{ range $i,$height := slice 22 41 30 58 48 71 85 }}
+  <rect x="{{ add 48 (mul $i 24) }}" y="{{ sub 128 $height }}" width="12" height="{{ $height }}"/>
+  {{ end }}
+</g>
+<path class="route" pathLength="1" stroke="var(--clay)" stroke-width="1.8" d="M40 95L77 70L102 82L125 55L150 65L177 42L206 32"/>
+<path d="M186 32H161M206 15V23M214 28L221 24"/>
+<circle class="landing rider" cx="206" cy="32" r="4" fill="var(--clay)" stroke="none"/>

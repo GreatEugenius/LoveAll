@@ -1,0 +1,17 @@
+<!-- Sewn binding and deckled edges -->
+<path fill="var(--rule)" d="M22 50Q80 37 123 63Q166 37 224 50L229 129Q175 118 130 141Q123 148 116 141Q71 118 17 129Z"/>
+<path fill="var(--page)" d="M26 45Q77 30 123 57Q169 30 220 45L224 124Q171 114 123 138Q75 114 22 124Z"/>
+<path d="M25 120Q78 110 123 135Q168 110 221 120M27 116Q80 106 123 131Q166 106 219 116" stroke-width=".7"/>
+<path fill="var(--page)" d="M31 37Q83 27 123 56Q163 27 215 37L219 112Q166 103 123 128Q80 103 27 112Z"/>
+<path d="M123 56V128"/>
+<g stroke-width=".9">
+  {{ range seq 0 4 }}
+  <path transform="translate(0 {{ mul . 10 }})" d="M44 51Q78 48 107 64M139 64Q168 48 202 51"/>
+  {{ end }}
+</g>
+<path class="landing ribbon" fill="var(--clay)" stroke="none" d="M64 106L63 141L70 135L76 143L77 108Z"/>
+<g class="leaf">
+  <path fill="var(--page)" d="M123 56Q155 19 201 16L204 93Q156 96 123 128Z"/>
+  <path stroke-width=".8" d="M137 57Q155 40 186 34M137 67Q155 50 186 44M137 77Q155 60 186 54M137 87Q155 70 186 64M137 97Q148 86 167 79"/>
+</g>
+<path class="trace" pathLength="1" d="M43 76Q73 73 97 84" stroke="var(--clay)" stroke-width="2"/>
