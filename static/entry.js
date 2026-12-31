@@ -62,7 +62,7 @@
     pendingFit = requestAnimationFrame(fitRows)
   }
   window.addEventListener('resize', scheduleFit)
-  document.fonts?.ready.then(scheduleFit)
+  if (document.fonts?.status === "loading") document.fonts.ready.then(scheduleFit)
   if ('ResizeObserver' in window) {
     const observer = new ResizeObserver(scheduleFit)
     fixed.forEach(element => observer.observe(element))
@@ -276,7 +276,9 @@
     cover.hidden = true
     body.classList.remove('at-cover', 'entering')
     book.inert = false
-    if (document.activeElement !== toggle) document.querySelector('main').focus({preventScroll:true})
+    if (document.activeElement === body || cover.contains(document.activeElement)) {
+      main.focus({preventScroll:true})
+    }
   }
 
   function showPage() {
@@ -324,7 +326,9 @@
     const area = scene?.getBoundingClientRect()
     body.classList.replace('at-cover','entering')
     cover.inert = true
-    finishTimer = setTimeout(finish, 1645)
+    // The ball is decorative. Links and scrolling work while it is in flight.
+    book.inert = false
+    finishTimer = setTimeout(finish, 680)
     if (!area) return
 
     const k = area.width / 246
@@ -333,7 +337,7 @@
     const dx = area.left + bx*k - start.x
     const dy = area.top + by*k - start.y
     const lift = Math.min(165, innerHeight*.19, Math.max(0, Math.min(start.y, start.y+dy)-18))
-    fly(1220, t => {
+    fly(610, t => {
       const u = bounce ? Math.min(1,t/.66) : t
       const v = bounce ? Math.max(0,(t-.66)/.34) : 0
       // Optional quadratic rebound from contact via control point to the resting dot.
@@ -346,8 +350,7 @@
       }
     })
     flight.onfinish = () => {
-      hideFlight()
-      book.inert = false
+      finish()
       playScene()
     }
   }
@@ -462,6 +465,7 @@
   let upward = 0
   let armed = false
   window.addEventListener('scroll', () => {
+    if (body.classList.contains('entering') && !slide && scrollY > 0) finish()
     lastScroll = performance.now()
     armed = false
   }, {passive:true})
