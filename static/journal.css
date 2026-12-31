@@ -152,6 +152,9 @@ footer .all{margin:0}
 .contact a:hover{text-decoration-color:currentColor}
 .contact a[target]::after{content:"↗";font-size:11px;margin-left:4px;color:var(--clay)}
 .page-title{font:clamp(34px,6vw,48px)/1.24 var(--serif);letter-spacing:-.028em;margin:58px 0 40px;text-wrap:balance;overflow-wrap:anywhere}
+.archive-heading{display:flex;align-items:baseline;justify-content:space-between;gap:1em}
+.archive-heading .page-title{margin-bottom:0}
+.archive-heading .all{flex:none;margin:0}
 .year{margin-top:44px;padding-bottom:9px;color:var(--clay);border-bottom:1px solid var(--rule)}
 .back{margin-top:28px}
 .back+.page-title,.meta+.page-title{margin-top:12px}

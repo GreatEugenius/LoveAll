@@ -1,6 +1,16 @@
 {{ define "main" }}
-<h1 class="page-title">{{ if eq .Lang "en" }}Posts{{ else }}全部文章{{ end }}</h1>
-{{ range .RegularPagesRecursive.GroupByDate "2006" }}
+{{ $pages := .RegularPagesRecursive }}
+{{ $en := eq .Lang "en" }}
+<div class="archive-heading">
+<h1 class="page-title">{{ if $en }}Posts{{ else }}全部文章{{ end }}</h1>
+{{ if eq .Section "posts" }}
+  {{ $pages = partial "articles.html" $pages }}
+  {{ with .Site.GetPage "/categories/weeknotes" }}
+    <a class="all" href="{{ .RelPermalink }}">{{ if $en }}Weeknotes{{ else }}周记{{ end }} ↗</a>
+  {{ end }}
+{{ end }}
+</div>
+{{ range $pages.GroupByDate "2006" }}
 <h2 class="year">{{ .Key }}</h2>
 {{ partial "rows.html" .Pages }}
 {{ end }}

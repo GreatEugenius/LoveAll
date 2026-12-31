@@ -1,7 +1,6 @@
 +++
 title = "抛球的那一秒"
 date = 2025-05-18
-featured = true
 categories = ["essays"]
 tags = ["tennis"]
 +++

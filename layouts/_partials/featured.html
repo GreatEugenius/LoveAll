@@ -1,28 +1,8 @@
-{{- /* Rank pins by source date. Each language has its own chronological fallback. */ -}}
-{{- $source := .Site.Sites.Default -}}
-{{- with .Site.Params.featuredLanguage -}}
-  {{- with index (where $.AllTranslations "Lang" .) 0 }}{{ $source = .Site }}{{ end -}}
+{{- /* Use local publication order, but share illustration settings with the original. */ -}}
+{{- $lang := .Site.Params.featuredLanguage | default .Site.Sites.Default.Language.Lang -}}
+{{- $picks := slice -}}
+{{- range first 3 .articles -}}
+  {{- $original := index (where .AllTranslations "Lang" $lang) 0 | default . -}}
+  {{- $picks = $picks | append (dict "page" . "original" $original) -}}
 {{- end -}}
-{{- $latest := false -}}
-{{- range (where .Site.RegularPages "Section" "posts").ByDate.Reverse -}}
-  {{- if or .Draft .Params.hiddenfromhomepage (in (.Params.categories | default slice) "weeknotes") }}{{ continue }}{{ end -}}
-  {{- $original := index (where .AllTranslations "Lang" $source.Language.Lang) 0 | default . -}}
-  {{- $latest = dict "page" . "original" $original -}}
-  {{- break -}}
-{{- end -}}
-{{- $pick := $latest -}}
-{{- $days := int (.Site.Params.featuredDays | default 30) -}}
-{{- $posts := where $source.RegularPages "Section" "posts" -}}
-{{- range (where $posts "Params.featured" true).ByDate.Reverse -}}
-  {{- if or .Draft (.Date.After now) }}{{ continue }}{{ end -}}
-  {{- $until := .Date.AddDate 0 0 $days -}}
-  {{- if not ($until.After now) }}{{ break }}{{ end -}}
-  {{- $original := . -}}
-  {{- with index (where .AllTranslations "Lang" $.Lang) 0 -}}
-    {{- if not .Draft -}}
-      {{- $pick = dict "page" . "original" $original "until" $until.Unix -}}
-      {{- break -}}
-    {{- end -}}
-  {{- end -}}
-{{- end -}}
-{{- return dict "pick" $pick "latest" $latest -}}
+{{- return $picks -}}

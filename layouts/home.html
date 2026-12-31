@@ -1,11 +1,14 @@
 {{ define "main" }}
-{{ $selection := partial "featured.html" . }}
-{{ partial "home-content.html" (dict "site" .Site "pick" $selection.pick) }}
-{{ with $selection.pick }}
-  {{ if and .until (or (not $selection.latest) (ne .page $selection.latest.page)) }}
-    <template id="after-pin" data-until="{{ .until }}">
-      {{ partial "home-content.html" (dict "site" $.Site "pick" $selection.latest) }}
-    </template>
-  {{ end }}
+{{ $posts := where .Site.RegularPages "Section" "posts" }}
+{{ $articles := partial "articles.html" (where $posts "Draft" false) }}
+{{ $recent := (where $articles "Params.hiddenfromhomepage" "ne" true).ByDate.Reverse }}
+{{ $picks := partial "featured.html" (dict "Site" .Site "articles" $recent) }}
+{{ $context := dict "site" .Site "recent" $recent }}
+{{/* Always render the latest for readers without JavaScript. */}}
+{{ partial "home-content.html" (merge $context (dict "pick" (index $picks 0))) }}
+{{ range after 1 $picks }}
+  <template class="alternate-lead">
+    {{ partial "home-content.html" (merge $context (dict "pick" .)) }}
+  </template>
 {{ end }}
 {{ end }}

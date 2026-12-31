@@ -4,11 +4,29 @@
   const button = cover.querySelector('.enter')
   const book = document.querySelector('.book')
   const ball = document.querySelector('.flight')
-  // Static hosting: replace both the lead and the deduplicated list on visits after expiry.
-  const fallback = book.querySelector('#after-pin')
-  if (fallback && Date.now() >= Number(fallback.dataset.until)*1000) {
-    book.querySelector('main').replaceChildren(fallback.content)
+  // Pick before binding the illustration. Store a URL so edits and reordering are safe.
+  function chooseLead(main) {
+    const alternatives = Array.from(main.querySelectorAll('template.alternate-lead'))
+    if (!alternatives.length) return
+    const choices = [main, ...alternatives.map(template => template.content)]
+    const urls = choices.map(choice => choice.querySelector('.lead').getAttribute('href'))
+    const key = 'loveall:featured:' + document.documentElement.lang
+    const now = Date.now()
+    let cached
+    try {
+      cached = JSON.parse(localStorage.getItem(key))
+    } catch { /* Private browsing or invalid JSON. */ }
+    let index = urls.indexOf(cached?.url)
+    if (index < 0 || !Number.isFinite(cached?.expires) || now >= cached.expires) {
+      index = Math.floor(Math.random() * choices.length)
+      try {
+        localStorage.setItem(key, JSON.stringify({url:urls[index], expires:now + 86400000}))
+      } catch { /* The selection still works for this page view. */ }
+    }
+    if (index) main.replaceChildren(choices[index])
+    else alternatives.forEach(template => template.remove())
   }
+  chooseLead(book.querySelector('main'))
   const scene = book.querySelector('.scene')
   const target = scene?.dataset.target.split(' ').map(Number)
   const bounce = scene?.dataset.bounce?.split(' ').map(Number)

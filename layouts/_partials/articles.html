@@ -1,0 +1,3 @@
+{{- /* Filter the display list only. Weeknotes remain posts in Hugo, RSS and search. */ -}}
+{{- $weekly := where . "Params.categories" "intersect" (slice "weeknotes") -}}
+{{- return (. | complement $weekly) -}}
