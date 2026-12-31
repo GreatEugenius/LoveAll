@@ -13,7 +13,6 @@
   {{ if .IsHome }}
   {{/* Both cover views can paint and respond with just the HTML request. */}}
   <style>{{ $sheet.Content | safeCSS }}</style>
-  <link rel="prefetch" as="style" href="{{ $sheet.RelPermalink }}">
   {{ else }}
   <link rel="stylesheet" href="{{ $sheet.RelPermalink }}">
   {{ end }}
@@ -61,7 +60,7 @@
   </section>
   <div class="flight" aria-hidden="true" hidden>{{ partial "ball.html" . }}</div>
   {{ end }}
-  <div class="book" id="read">
+  <div class="book" id="read"{{ if .IsHome }} data-sheet="{{ $sheet.RelPermalink }}"{{ end }}>
     <header class="mast">
       <div class="wrap menu">
         <a class="brand" href="{{ .Site.Home.RelPermalink }}#read">{{ .Site.Title }}{{ partial "ball.html" . }}</a>

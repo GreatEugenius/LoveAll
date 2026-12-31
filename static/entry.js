@@ -73,6 +73,23 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const toggle = document.querySelector('.page-switch')
   const language = document.querySelector('.switchbar .lang')
+  // Warm the next page's stylesheet only on intent to follow a local page link.
+  const intentEvents = ['pointerover', 'pointerdown', 'focusin']
+  function prepareSheet(event) {
+    const link = event.target.closest('a[href]')
+    if (!link || link.origin !== location.origin || link.pathname === location.pathname ||
+        !link.pathname.endsWith('/') || link === language) return
+    for (const type of intentEvents) document.removeEventListener(type, prepareSheet)
+    const sheet = document.createElement('link')
+    sheet.rel = 'prefetch'
+    sheet.as = 'style'
+    sheet.href = book.dataset.sheet
+    document.head.append(sheet)
+  }
+  if (!navigator.connection?.saveData) {
+    for (const type of intentEvents) document.addEventListener(type, prepareSheet)
+  }
+
   let flight, finishTimer, restingDot
   function setReading(reading) {
     toggle.setAttribute('aria-expanded', String(reading))
