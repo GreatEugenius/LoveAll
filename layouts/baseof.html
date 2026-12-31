@@ -63,13 +63,15 @@
     <header class="mast">
       <div class="wrap menu">
         <a class="brand" href="{{ .Site.Home.RelPermalink }}#read">{{ .Site.Title }}{{ partial "ball.html" . }}</a>
+        {{ $weekly := in (.Params.categories | default slice) "weeknotes" }}
+        {{ $section := cond $weekly "categories" .Section }}
         <nav aria-label="{{ if $en }}Browse{{ else }}浏览{{ end }}">
           {{ range .Site.Menus.main }}
           {{ $url := .URL }}
           {{ with .Page }}{{ $url = .RelPermalink }}{{ else }}
             {{ with $.Site.GetPage .URL }}{{ $url = .RelPermalink }}{{ end }}
           {{ end }}
-          <a href="{{ $url }}" {{ if or ($.IsMenuCurrent "main" .) (and .Identifier (eq $.Section .Identifier)) (eq $.RelPermalink $url) }}aria-current="page"{{ end }}>{{ .Name }}</a>
+          <a href="{{ $url }}" {{ if or ($.IsMenuCurrent "main" .) (and .Identifier (eq $section .Identifier)) (eq $.RelPermalink $url) }}aria-current="page"{{ end }}>{{ .Name }}</a>
           {{ else }}
             {{ range slice "posts" "tags" "categories" "about" }}
               {{ with $.Site.GetPage (printf "/%s" .) }}

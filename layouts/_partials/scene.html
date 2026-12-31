@@ -11,7 +11,7 @@
   {{- $topics := union (.Params.tags | default slice) (.Params.categories | default slice) -}}
   {{- if not .Params.scene -}}
     {{- if intersect $topics (slice "网球" "Tennis" "tennis") }}{{ $name = "tennis" }}
-    {{- else if or (intersect $topics (slice "阅读" "读书" "books" "reading")) (findRE "阅读摘录|(?i:some things make sense)" .Title) }}{{ $name = "book" }}
+    {{- else if or (hasPrefix .File.ContentBaseName "some-things-make-sense-in-") (intersect $topics (slice "阅读" "读书" "books" "reading")) (findRE "阅读摘录|(?i:some things make sense)" .Title) }}{{ $name = "book" }}
     {{- else if intersect $topics (slice "comp" "trick" "技术" "coding") }}{{ $name = "code" }}
     {{- else if intersect $topics (slice "投资" "金融" "investing" "finance") }}{{ $name = "market" }}
     {{- end -}}

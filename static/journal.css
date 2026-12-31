@@ -140,6 +140,9 @@ main.wrap{flex:1 0 auto;margin-block:0}
 .strip h2{font:inherit}
 .strip a,.signature{font:italic 17px var(--serif)}
 .row{padding:15px 0;font:21px/1.4 var(--serif);align-items:baseline}
+/* Five articles without scripting. JS measures each wrapped row before fitting. */
+.cover~.book main:not(.measured) .row:nth-child(n+6 of .row),
+.cover~.book .row[hidden]{display:none}
 .row span:first-child{overflow-wrap:anywhere;text-wrap:balance}
 .row time,.count{white-space:nowrap;font-variant-numeric:tabular-nums}
 .all{margin-top:20px}
@@ -212,13 +215,14 @@ article{padding-top:44px}
   /* Balance the ball and its margin so the letters are centered. */
   .mark{font-size:14.2vw;padding-inline-start:.33em}
   .intro{font-size:14px}
-  .lead{grid-template-columns:100%;gap:clamp(12px,3svh,24px);padding-block:clamp(16px,5svh,40px)}
-  .scene,.illustration{grid-row:1;width:66%;max-width:min(245px,29svh);justify-self:center}
+  .lead{grid-template-columns:100%;gap:clamp(12px,2svh,20px);padding-block:clamp(16px,3svh,32px)}
+  .scene,.illustration{grid-row:1;width:66%;max-width:min(245px,25svh);justify-self:center}
   .leadcopy h1{margin:10px 0;font-size:clamp(28px,8vw,36px)}
   .leadcopy p{font-size:16px}
   .row{font-size:18px}
   .cover~.book .row{padding-block:clamp(9px,1.5svh,15px)}
-  .cover~.book footer.wrap{margin-top:clamp(16px,4svh,50px)}
+  .cover~.book main .all{margin-top:8px}
+  .cover~.book footer.wrap{margin-top:clamp(16px,3svh,36px)}
   .row time,.count{font-size:12px}
   footer.wrap{flex-wrap:wrap;gap:0;margin-top:50px}
   footer .links{width:100%;justify-content:space-between;gap:0 8px}
@@ -236,7 +240,7 @@ article{padding-top:44px}
   .cover~.book main.wrap{width:min(86%,clamp(652px,56vw,800px))}
   .cover~.book .lead{grid-template-columns:minmax(0,1fr) clamp(160px,36svh,37%);padding-block:clamp(12px,14svh - 84px,98px)}
   .leadcopy h1{font-size:clamp(30px,min(5vw,5svh),44px);margin-top:clamp(8px,4svh - 22px,16px)}
-  .cover~.book .row{font-size:clamp(18px,2.45svh,21px);padding-block:clamp(8px,2svh - 6px,15px);min-height:44px}
+  .cover~.book .row{font-size:clamp(18px,2.45svh,21px);padding-block:clamp(11px,1.55svh,16px);min-height:44px}
   .cover~.book main .all{margin-top:clamp(2px,5svh - 34px,20px)}
   .cover~.book footer.wrap{margin-top:clamp(12px,17svh - 107px,108px)}
 }

@@ -1,6 +1,6 @@
 {{ define "main" }}
 {{ $en := eq .Lang "en" }}
-<h1 class="page-title">{{ if eq .Section "categories" }}{{ if $en }}Categories{{ else }}分类{{ end }}{{ else }}{{ if $en }}Tags{{ else }}标签{{ end }}{{ end }}</h1>
+<h1 class="page-title">{{ if eq .Section "categories" }}{{ if $en }}Categories{{ else }}分类{{ end }}{{ else if eq .Section "tags" }}{{ if $en }}Tags{{ else }}标签{{ end }}{{ else }}{{ .Title }}{{ end }}</h1>
 {{ range .Data.Terms.ByCount }}
 <a class="row" href="{{ .Page.RelPermalink }}">
   <span>{{ partial "term-name.html" .Page }}</span>

@@ -26,7 +26,47 @@
     if (index) main.replaceChildren(choices[index])
     else alternatives.forEach(template => template.remove())
   }
-  chooseLead(book.querySelector('main'))
+  const main = book.querySelector('main')
+  chooseLead(main)
+
+  // Measure the final language and selection. Reserve the archive link and footer,
+  // but allow scrolling instead of shrinking text on very short screens.
+  const rows = Array.from(main.querySelectorAll('.row'))
+  const footer = book.querySelector('footer')
+  const mast = book.querySelector('.mast')
+  const fixed = [mast, main.querySelector('.lead'), main.querySelector('.strip'),
+    main.querySelector('.all'), footer].filter(Boolean)
+  function outerHeight(element) {
+    const style = getComputedStyle(element)
+    return element.getBoundingClientRect().height + parseFloat(style.marginTop) + parseFloat(style.marginBottom)
+  }
+  function fitRows() {
+    if (!rows.length) return
+    main.classList.add('measured')
+    for (const row of rows) row.hidden = false
+    const height = parseFloat(getComputedStyle(book).minHeight) || innerHeight
+    let free = height - fixed.reduce((sum, element) => sum + outerHeight(element), 0)
+    const limit = innerWidth <= 680 ? 3 : innerWidth < 1024 ? 5 : rows.length
+    let count = 0
+    for (const row of rows) {
+      free -= outerHeight(row)
+      if (free < 0 || count >= limit) break
+      count++
+    }
+    rows.slice(Math.max(2, count)).forEach(row => { row.hidden = true })
+  }
+  fitRows()
+  let pendingFit
+  function scheduleFit() {
+    cancelAnimationFrame(pendingFit)
+    pendingFit = requestAnimationFrame(fitRows)
+  }
+  window.addEventListener('resize', scheduleFit)
+  document.fonts?.ready.then(scheduleFit)
+  if ('ResizeObserver' in window) {
+    const observer = new ResizeObserver(scheduleFit)
+    fixed.forEach(element => observer.observe(element))
+  }
   const scene = book.querySelector('.scene')
   const target = scene?.dataset.target.split(' ').map(Number)
   const bounce = scene?.dataset.bounce?.split(' ').map(Number)
