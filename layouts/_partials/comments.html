@@ -19,6 +19,11 @@
     (() => {
       const template = document.currentScript.previousElementSibling
       function load() {
+        // A short article can put comments in view before the load event.
+        if (document.readyState !== 'complete') {
+          window.addEventListener('load', load, {once:true})
+          return
+        }
         const script = document.createElement('script')
         for (const attr of template.content.querySelector('script').attributes) {
           script.setAttribute(attr.name, attr.value)

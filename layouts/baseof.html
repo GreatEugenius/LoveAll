@@ -97,7 +97,20 @@
       {{ end }}
     </footer>
   </div>
-  {{ if $search }}{{ partial "search.html" (dict "Lang" .Lang "index" $search.RelPermalink "posts" (.Site.GetPage "/posts")) }}{{ end }}
+  <script>
+    // Keep a non-JS mailto fallback. Restore the conventional address locally.
+    for (const link of document.querySelectorAll('.links a[href^="mailto:?to="]')) {
+      link.href = 'mailto:' + new URL(link.href).searchParams.get('to')
+    }
+    for (const feed of document.querySelectorAll('.links a[type="application/rss+xml"]')) {
+      feed.addEventListener('click', event => {
+        if (event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+        event.preventDefault()
+        location.href = 'feed:' + feed.href
+      })
+    }
+  </script>
+  {{ if $search }}{{ partial "search.html" (dict "Lang" .Lang "Site" .Site "posts" (.Site.GetPage "/posts")) }}{{ end }}
   {{ if .IsHome }}<script>{{ readFile "static/entry.js" | safeJS }}</script>{{ end }}
 </body>
 </html>

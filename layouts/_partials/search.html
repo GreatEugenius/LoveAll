@@ -1,8 +1,11 @@
 {{- $en := eq .Lang "en" -}}
 {{- $label := cond $en "Search" "搜索" -}}
 {{- $module := resources.Get "search/main.js" | js.Build (dict "format" "esm" "minify" true "targetPath" "js/loveall-search.js") | fingerprint -}}
+{{- /* A new index gets a new URL, while the public index.json stays available. */ -}}
+{{- $data := partialCached "search-index.html" .Site.Home .Lang -}}
+{{- $index := resources.FromString (printf "js/search-index-%s.js" .Lang) (printf "export default %s;" $data) | fingerprint -}}
 <dialog class="search" id="search" aria-label="{{ $label }}"
-  data-index="{{ .index }}" data-module="{{ $module.RelPermalink }}"
+  data-index="{{ $index.RelPermalink }}" data-module="{{ $module.RelPermalink }}"
   data-recent="{{ if $en }}Recent posts{{ else }}近期文章{{ end }}"
   data-empty="{{ if $en }}No results. Try another keyword.{{ else }}没有找到结果，试试其他关键词。{{ end }}">
   <div class="dialog-head">
@@ -34,10 +37,7 @@
     status.hidden = false
     ready = Promise.all([
       import(dialog.dataset.module),
-      fetch(dialog.dataset.index, {cache:'no-cache'}).then(response => {
-        if (!response.ok) throw new Error('Search index unavailable')
-        return response.json()
-      })
+      import(dialog.dataset.index).then(module => module.default)
     ]).then(([module, pages]) => module.mount(dialog, pages)).catch(() => {
       ready = null
       status.hidden = true
