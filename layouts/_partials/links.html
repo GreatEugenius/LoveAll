@@ -5,7 +5,9 @@
     {{ with .github }}<a href="https://github.com/{{ . }}" target="_blank" rel="noopener noreferrer">GitHub</a>{{ end }}
     {{ with .linkedin }}<a href="https://linkedin.com/in/{{ . }}" target="_blank" rel="noopener noreferrer">LinkedIn</a>{{ end }}
     {{ with .telegram }}<a href="https://t.me/{{ . }}" target="_blank" rel="noopener noreferrer">Telegram</a>{{ end }}
-    {{ with .email }}<a href="mailto:?to={{ . }}">{{ if $en }}Email{{ else }}邮箱{{ end }}</a>{{ end }}
+    {{ with .email }}
+      <a data-mail="{{ . | base64Encode }}">{{ if $en }}Email{{ else }}邮箱{{ end }}<noscript> ({{ replace . "@" " [at] " }})</noscript></a>
+    {{ end }}
   {{ end }}
   {{ with $feed }}
     <a href="{{ .Permalink }}" type="application/rss+xml" title="{{ if $en }}Open in your RSS reader{{ else }}在 RSS 阅读器中打开{{ end }}">RSS</a>

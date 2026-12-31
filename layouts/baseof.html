@@ -98,9 +98,9 @@
     </footer>
   </div>
   <script>
-    // Keep a non-JS mailto fallback. Restore the conventional address locally.
-    for (const link of document.querySelectorAll('.links a[href^="mailto:?to="]')) {
-      link.href = 'mailto:' + new URL(link.href).searchParams.get('to')
+    // Build the mail link locally without a separate decoder request.
+    for (const link of document.querySelectorAll('.links a[data-mail]')) {
+      link.href = 'mailto:' + atob(link.dataset.mail)
     }
     for (const feed of document.querySelectorAll('.links a[type="application/rss+xml"]')) {
       feed.addEventListener('click', event => {
